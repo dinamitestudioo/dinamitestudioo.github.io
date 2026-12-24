@@ -1,5 +1,5 @@
 // MODELO de política de privacidade. Antes de vender, preencha CONTROLADOR e peça revisão de um advogado.
-import { html } from './comum.js?v=b72c082c0d'
+import { html } from './comum.js?v=bde182fb41'
 const CONTROLADOR = { empresa: '', cnpj: '', email: '' }
 const pronto = Object.values(CONTROLADOR).every(Boolean)
 
@@ -19,7 +19,7 @@ export const privacidade = () => html`<section class="texto"><h1>Privacidade</h1
     <li><b>Mercado Pago</b>, para cobrar e devolver pagamentos.</li>
     <li><b>Google</b>, se você entrar com a conta Google ou abrir um trailer, que é exibido pelo YouTube.</li>
     <li><b>Empresa de hospedagem</b>, onde o site funciona.</li></ul>
-  <h2>O que fica no seu navegador</h2><p>Só o necessário para funcionar: o acesso à sua conta, por até 30 dias, e a compra em andamento. O site não usa cookies de propaganda.</p>
+  <h2>O que fica no seu navegador</h2><p>Só o necessário para funcionar: o acesso à sua conta, por até 30 dias, um código que reconhece este aparelho na hora de entrar, por até um ano, e a compra em andamento. O site não usa cookies de propaganda.</p>
   <h2>Por quanto tempo guardamos</h2><p>Os dados do cadastro ficam enquanto a conta existir. Depois da exclusão, o registro da venda continua, sem seu nome, e-mail ou celular. As cópias de segurança são apagadas depois de cerca de 30 dias.</p>
   <h2>Seus direitos</h2><p>Você pode ver seus dados e excluir a conta em <a href="/minha-conta">Minha conta</a>. Para corrigir dados, tirar dúvidas ou fazer outro pedido previsto na LGPD, fale com o cinema. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 </section>`

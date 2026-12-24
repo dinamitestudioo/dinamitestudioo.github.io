@@ -1,6 +1,6 @@
 // Telas do painel em que o dono muda filmes, sessões, cardápio e preços
-import { api, avisar, html, reais } from './comum.js?v=b72c082c0d'
-import { cartaz } from './cartazes.js?v=b72c082c0d'
+import { api, avisar, html, reais } from './comum.js?v=bde182fb41'
+import { cartaz } from './cartazes.js?v=bde182fb41'
 
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const SITUACAO = { breve: 'Em breve', encerrado: 'Já saiu de cartaz', fora: 'Fora do site' }
@@ -75,12 +75,21 @@ export function mudarSessao({ filmes: lista }, s) {
     ${tirar({ rota: `/dono/sessoes/${s.id}/tirar`, volta: '#sessoes', titulo: 'Tirar esta sessão', texto: 'Ela sai do site e ninguém mais consegue comprar.', certeza: 'Quero tirar esta sessão', botao: 'Tirar sessão', pronto: 'Sessão retirada.' })}</section>`
 }
 
+const campoSenha = (some) => html`<label class="senha-preco" ${some && html`hidden`}>Sua senha do painel, para mudar o preço<input name="senha" type="password" autocomplete="current-password" ${!some && html`required`}></label>`
+// Num item que já existe, a senha só aparece quando o preço muda
+export function pedirSenha(entrada) {
+  const caixa = entrada.form.querySelector('.senha-preco')
+  if (entrada.name !== 'preco' || !caixa || !entrada.form.elements.id.value) return
+  caixa.hidden = entrada.value === entrada.defaultValue
+  caixa.querySelector('input').required = !caixa.hidden
+}
+
 export function cardapio({ cardapio: lista, precos, avisos }) {
   return html`<div class="com-botao"><h1>Cardápio e preços</h1><a class="botao" href="#item">Novo item</a></div>
     ${avisos.snacks && aviso('snacks', 'O site ainda avisa aos clientes que o cardápio e os preços são de exemplo. Tire o aviso quando estiverem certos.')}
     <h2>Ingresso</h2><form class="editar largo" data-rota="/dono/precos" data-volta="" data-pronto="Preço do ingresso salvo."><div class="campos">
       ${campo('inteira', 'Inteira (R$)', preco(precos.inteira), html`inputmode="decimal" required`)}${campo('meia', 'Meia (R$)', preco(precos.meia), html`inputmode="decimal" required`)}</div>
-      <p class="nota">Vale para as próximas compras. As já pagas não mudam.</p>${fim('Salvar preços')}</form>
+      <p class="nota">Vale para as próximas compras. As já pagas não mudam.</p>${campoSenha()}${fim('Salvar preços')}</form>
     ${lista.map((c) => html`<h2>${c.categoria}</h2><ul class="itens">${c.itens.map((i) => html`<li><a href="#item/${i.id}">${i.nome}</a>${i.esgotado && html`<em class="cancelado">Em falta</em>`}<span>${reais(i.preco)}</span></li>`)}</ul>`)}`
 }
 
@@ -94,7 +103,7 @@ export function item({ cardapio: lista }, id) {
         ${campo('descricao', 'Descrição (opcional)', i.descricao, html`maxlength="120" placeholder="Pipoca média e bebida"`)}</div>
       <label>O que o cliente escolhe (opcional)<textarea name="opcoes" rows="4" placeholder="Sabor: Salgada, Doce">${i.opcoes.map((o) => `${o.nome}: ${o.itens.join(', ')}`).join('\n')}</textarea></label>
       <p class="nota">Uma escolha por linha, como "Bebida: Coca-Cola, Guaraná".</p>
-      <label class="marcar"><input type="checkbox" name="disponivel" value="1" ${!i.esgotado && html`checked`}> Tem para vender</label>${fim('Salvar item')}</form>
+      <label class="marcar"><input type="checkbox" name="disponivel" value="1" ${!i.esgotado && html`checked`}> Tem para vender</label>${campoSenha(id)}${fim('Salvar item')}</form>
     ${id && tirar({ rota: `/dono/cardapio/${id}/tirar`, volta: '#cardapio', titulo: 'Tirar do cardápio', texto: 'Se o item só acabou por hoje, desmarque "Tem para vender". Compras já feitas não mudam.', certeza: 'Quero tirar este item', botao: 'Tirar item', pronto: 'Item retirado.' })}`
 }
 

@@ -1,5 +1,5 @@
 // Tela "Acessos" do painel: segundo código do dono e PIN de cada pessoa da equipe
-import { api, avisar, hora, html } from './comum.js?v=b72c082c0d'
+import { api, avisar, hora, html } from './comum.js?v=bde182fb41'
 
 const fim = (botao) => html`<p class="erro" role="alert"></p><button class="botao">${botao}</button>`
 const campoSenha = html`<label>Sua senha do painel<input name="senha" type="password" autocomplete="current-password" required></label>`
@@ -56,12 +56,18 @@ export const FORMULARIOS = {
   },
   async 'codigo-desligar'(d, recarregar) { await api('/dono/codigo/desligar', d); await recarregar(); avisar('Segundo código desligado.') },
   async 'copias-proteger'(d) {
-    const { senha } = await api('/dono/copias/proteger', d)
+    const { senha } = await api('/dono/copias/senha', d)
     const parte = document.getElementById('copias')
-    parte.innerHTML = html`<h2>Cópias de segurança</h2><p><strong class="ligado">Protegidas com senha.</strong></p>
+    parte.innerHTML = html`<h2>Cópias de segurança</h2><p>Falta um passo: guarde a senha e confirme.</p>
       <div class="exemplo"><p><b>Anote esta senha agora.</b> Ela não aparece de novo.</p><p class="segredo">${senha}</p><p class="nota">Guarde fora deste computador, em papel ou num gerenciador de senhas.</p></div>
-      <p class="acoes-codigo"><button class="botao-fino" data-acao="copiar" data-valor="${senha}">Copiar senha</button><button class="botao" data-acao="atualizar">Já guardei</button></p>`
+      <p class="nota">Ela só passa a valer quando você confirmar.</p>
+      <form id="copias-guardada" class="editar"><input type="hidden" name="guardada" value="${senha}"><button type="button" class="botao-fino" data-acao="copiar" data-valor="${senha}">Copiar senha</button>${fim('Já guardei, proteger as cópias')}</form>`
     parte.scrollIntoView({ block: 'center' })
+  },
+  async 'copias-guardada'(d, recarregar) {
+    const { falhas } = await api('/dono/copias/proteger', d)
+    await recarregar()
+    avisar(falhas ? `Senha ativada, mas ${falhas === 1 ? '1 cópia antiga ficou' : `${falhas} cópias antigas ficaram`} sem proteção. O site tenta de novo a cada hora.` : 'Cópias protegidas.')
   },
   async pessoa(d, recarregar) { const r = await api('/dono/equipe', d); await recarregar(); mostrarPin(r) },
 }

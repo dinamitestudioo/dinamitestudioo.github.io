@@ -376,6 +376,9 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .com-botao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
 .painel form.editar { max-width: 460px } .painel form.largo { max-width: 860px }
 .editar label:not(.marcar, .botao-fino) { display: block; margin: 0; font-weight: 600 }
+.editar .senha-preco { max-width: 418px; margin-top: 16px }
+.painel :is(h1, p) + .exemplo, .painel .exemplo + .nota { margin-top: 12px }
+.editar label.senha-preco[hidden] { display: none }
 .editar .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-bottom: 16px }
 .painel .editar :is(input:not([type=checkbox], [type=hidden], [type=file]), select, textarea) { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--borda); background: var(--base); color: inherit; font: inherit; font-weight: 400; color-scheme: dark }
 .painel .editar textarea { padding: 10px 12px; resize: vertical }
