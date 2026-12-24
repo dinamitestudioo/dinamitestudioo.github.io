@@ -487,3 +487,4 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .meus .sair { justify-content: flex-start; gap: 10px } .meus .sair a { margin-left: auto }
 .texto .preencher { margin: 16px 0 }
 @media (max-width: 700px) { .rodape > p:first-child { flex-basis: 100% } .link-privacidade { margin-left: 0 } .meus .sair a { margin-left: 0 } }
+#copias .segredo { font-size: clamp(1rem, 4.6vw, 1.5rem); letter-spacing: .02em }

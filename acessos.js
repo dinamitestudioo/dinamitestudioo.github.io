@@ -1,5 +1,5 @@
 // Tela "Acessos" do painel: segundo código do dono e PIN de cada pessoa da equipe
-import { api, avisar, hora, html } from './comum.js?v=d6a1cf818d'
+import { api, avisar, hora, html } from './comum.js?v=b72c082c0d'
 
 const fim = (botao) => html`<p class="erro" role="alert"></p><button class="botao">${botao}</button>`
 const campoSenha = html`<label>Sua senha do painel<input name="senha" type="password" autocomplete="current-password" required></label>`
@@ -13,6 +13,11 @@ const codigo = ({ ligado, reservas }) => (ligado ? html`<p><strong class="ligado
     <p class="nota">Com ele ligado, o painel também pede um número que só aparece no seu celular. Use um aplicativo gratuito, como o Google Authenticator.</p>
     <form id="codigo-comecar" class="editar">${campoSenha}${fim('Ligar o segundo código')}</form>`)
 
+const copias = ({ protegidas, ultima }) => html`<section id="copias"><h2>Cópias de segurança</h2>
+    <p>${protegidas ? html`<strong class="ligado">Protegidas com senha.</strong>` : html`<strong class="cancelado">Sem senha.</strong> Quem pegar um desses arquivos vê os dados dos clientes.`} ${ultima && `Última cópia: ${ultima.split('-').reverse().slice(0, 2).join('/')}.`}</p>
+    ${protegidas ? html`<details class="desligar"><summary>Criar outra senha</summary>${formCopias}</details>` : formCopias}</section>`
+const formCopias = html`<form id="copias-proteger" class="editar"><p class="nota">O site sorteia uma senha e mostra uma vez só. Sem ela, ninguém abre as cópias, nem você. Cada cópia abre só com a senha que valia quando foi protegida.</p>${campoSenha}${fim('Criar senha das cópias')}</form>`
+
 export const tela = (a) => html`<h1>Acessos</h1>
   <section id="codigo-dono"><h2>Segundo código do dono</h2>${codigo(a.codigo)}</section>
   <section><h2>Equipe da portaria</h2>
@@ -22,7 +27,8 @@ export const tela = (a) => html`<h1>Acessos</h1>
       <button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/pin" data-certeza="Confirmar novo PIN">Novo PIN</button><button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/tirar" data-certeza="Confirmar: tirar">Tirar acesso</button></li>`)}</ul>`
       : !a.pinGeral && html`<p class="erro">Ninguém tem acesso à portaria agora.</p>`}
     <form id="pessoa" class="editar"><label>Nome da pessoa<input name="nome" maxlength="40" autocomplete="off" required></label>${fim('Criar acesso')}</form>
-  </section>`
+  </section>
+  ${a.copias && copias(a.copias)}`
 
 const mostrarPin = ({ nome, pin }) => {
   document.getElementById('pin-novo').innerHTML = html`<div class="exemplo"><p>PIN de <b>${nome}</b></p><p class="segredo">${pin}</p><p class="nota">Anote e entregue só para essa pessoa. Ele não aparece de novo.</p></div>`
@@ -49,6 +55,14 @@ export const FORMULARIOS = {
     scrollTo(0, 0)
   },
   async 'codigo-desligar'(d, recarregar) { await api('/dono/codigo/desligar', d); await recarregar(); avisar('Segundo código desligado.') },
+  async 'copias-proteger'(d) {
+    const { senha } = await api('/dono/copias/proteger', d)
+    const parte = document.getElementById('copias')
+    parte.innerHTML = html`<h2>Cópias de segurança</h2><p><strong class="ligado">Protegidas com senha.</strong></p>
+      <div class="exemplo"><p><b>Anote esta senha agora.</b> Ela não aparece de novo.</p><p class="segredo">${senha}</p><p class="nota">Guarde fora deste computador, em papel ou num gerenciador de senhas.</p></div>
+      <p class="acoes-codigo"><button class="botao-fino" data-acao="copiar" data-valor="${senha}">Copiar senha</button><button class="botao" data-acao="atualizar">Já guardei</button></p>`
+    parte.scrollIntoView({ block: 'center' })
+  },
   async pessoa(d, recarregar) { const r = await api('/dono/equipe', d); await recarregar(); mostrarPin(r) },
 }
 
@@ -65,4 +79,4 @@ export async function mudarPessoa(caminho, botao, recarregar) {
   await recarregar()
   if (r.pin) mostrarPin(r); else avisar(`${r.nome} não entra mais na portaria.`)
 }
-export const copiar = (texto) => navigator.clipboard.writeText(texto).then(() => avisar('Códigos copiados.'), () => avisar('Não deu para copiar. Anote os códigos.'))
+export const copiar = (texto) => navigator.clipboard.writeText(texto).then(() => avisar('Copiado.'), () => avisar('Não deu para copiar. Anote em um papel.'))

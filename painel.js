@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=d6a1cf818d'
-import * as acessos from './acessos.js?v=d6a1cf818d'
-import * as editar from './editar.js?v=d6a1cf818d'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=b72c082c0d'
+import * as acessos from './acessos.js?v=b72c082c0d'
+import * as editar from './editar.js?v=b72c082c0d'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -42,10 +42,10 @@ async function entrar(senha, codigo) {
 
 // ---------- vendas ----------
 async function telaVendas(minha) {
-  const [v, { codigo }] = await Promise.all([api(`/dono/vendas?${new URLSearchParams(periodo)}`), api('/dono/acessos')])
+  const [v, { codigo, erradas }] = await Promise.all([api(`/dono/vendas?${new URLSearchParams(periodo)}`), api('/dono/acessos')])
   if (minha !== visita) return
   const atalhos = [['Hoje', 0], ['7 dias', -6], ['30 dias', -29]]
-  mostrar(html`<h1>Vendas</h1>${!codigo.ligado && html`<p class="nota">O painel está protegido só pela senha. <a href="#acessos">Ligar o segundo código</a></p>`}
+  mostrar(html`<h1>Vendas</h1>${erradas >= 5 && html`<p class="erro">Alguém errou a senha do painel ou o PIN da portaria ${erradas} vezes nas últimas 24 horas. <a href="#historico">Ver no histórico</a></p>`}${!codigo.ligado && html`<p class="nota">O painel está protegido só pela senha. <a href="#acessos">Ligar o segundo código</a></p>`}
     <form id="periodo" class="filtro">
       <div class="alternar" role="group" aria-label="Período">${atalhos.map(([nome, d]) => html`<button type="button" data-acao="atalho" data-valor="${d}" aria-pressed="${v.de === hojeMais(d) && v.ate === hojeMais(0)}">${nome}</button>`)}</div>
       <label>De <input type="date" name="de" value="${v.de}" required></label><label>até <input type="date" name="ate" value="${v.ate}" required></label>
@@ -187,7 +187,7 @@ async function telaCompra(minha, codigo, pronto) {
 async function telaHistorico(minha) {
   const lista = await api('/dono/registro')
   if (minha !== visita) return
-  mostrar(html`<h1>Histórico</h1><p class="nota">As 200 últimas ações do dono e da equipe.</p>
+  mostrar(html`<h1>Histórico</h1><p class="nota">As 200 últimas ações do dono e da equipe, e as tentativas de entrar com senha ou PIN errado.</p>
     ${lista.length ? tabela('Histórico', ['Quando', 'Quem', 'Ação', 'Detalhe'], lista.map((r) => [quando(r.quando), r.quem, r.acao, html`${r.detalhe}${r.pedido && html` <a href="#compra/${r.pedido}">Ver a compra</a>`}`])) : html`<p class="vazio">Nada por aqui ainda.</p>`}`, 'Histórico')
 }
 

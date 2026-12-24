@@ -1,9 +1,9 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=d6a1cf818d'
-import { privacidade } from './privacidade.js?v=d6a1cf818d'
-import { cartaz, fundo } from './cartazes.js?v=d6a1cf818d'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=d6a1cf818d'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=d6a1cf818d'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=d6a1cf818d'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=b72c082c0d'
+import { privacidade } from './privacidade.js?v=b72c082c0d'
+import { cartaz, fundo } from './cartazes.js?v=b72c082c0d'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=b72c082c0d'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=b72c082c0d'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=b72c082c0d'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }
@@ -499,12 +499,31 @@ async function telaMinhaConta(minha) {
   if (!c) return pedirConta()
   mostrar(html`<section class="conta"><a class="voltar" href="/meus-ingressos">Voltar</a><h1>Minha conta</h1>
     <dl class="dados"><dt>Nome</dt><dd>${c.nome}</dd><dt>E-mail</dt><dd>${c.email}</dd><dt>Celular</dt><dd>${c.celular || 'Não informado'}</dd><dt>Acesso</dt><dd>${c.temSenha ? 'E-mail e senha' : 'Google'}</dd></dl>
+    ${c.temSenha && html`<h2>Trocar senha</h2><p class="nota">Os outros aparelhos saem da sua conta.</p>
+    <form id="trocar-senha" novalidate><label for="atual">Senha atual</label><input id="atual" name="atual" type="password" autocomplete="current-password" aria-describedby="erro-atual"><p class="erro" id="erro-atual"></p>
+      <label for="nova">Senha nova, com 8 caracteres ou mais</label><input id="nova" name="nova" type="password" autocomplete="new-password" aria-describedby="erro-nova"><p class="erro" id="erro-nova" role="alert"></p><button class="botao">Trocar senha</button></form>`}
     <h2>Excluir conta</h2><p class="nota">Apagamos seu nome, e-mail e celular do site, e você perde o acesso aos ingressos antigos. A venda continua registrada, sem o seu nome. Não dá para desfazer. <a href="/privacidade">Ver a política de privacidade</a></p>
     <form id="excluir" novalidate>
       ${c.temSenha && html`<label for="senha">Sua senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" aria-describedby="erro-senha"><p class="erro" id="erro-senha"></p>`}
       <label class="certeza"><input type="checkbox" name="certeza"> Quero excluir minha conta</label>
       <p class="erro" id="erro-geral" role="alert"></p><button class="botao">Excluir conta</button></form>
   </section>`, 'Minha conta')
+}
+async function trocarSenha(form) {
+  for (const el of form.querySelectorAll('.erro')) el.textContent = ''
+  for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid')
+  const botao = form.querySelector('.botao')
+  botao.disabled = true
+  try {
+    await api('/conta/senha', Object.fromEntries(new FormData(form)))
+    form.reset()
+    avisar('Senha trocada. Os outros aparelhos saíram da sua conta.')
+  } catch (e) {
+    if (e.status === 401) return pedirConta()
+    e.campo ??= 'nova'
+    mostrarErro(e)
+  }
+  botao.disabled = false
 }
 async function excluirConta(form) {
   for (const el of form.querySelectorAll('.erro')) el.textContent = ''
@@ -640,6 +659,7 @@ async function continuar() {
 tela.addEventListener('submit', async (e) => {
   e.preventDefault()
   if (e.target.id === 'acesso') return acessar(e.target)
+  if (e.target.id === 'trocar-senha') return trocarSenha(e.target)
   if (e.target.id === 'excluir') return excluirConta(e.target)
   if (enviando) return
   const { metodo, cpf = '', titular = '' } = Object.fromEntries(new FormData(e.target))
