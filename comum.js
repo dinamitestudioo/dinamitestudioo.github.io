@@ -1,0 +1,39 @@
+// Peças usadas pelo site do cliente e pela tela da equipe
+import './acentos.js'
+
+const escapar = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+class Html { constructor(s) { this.s = s } toString() { return this.s } }
+const valor = (v) => (v instanceof Html ? v.s : Array.isArray(v) ? v.map(valor).join('') : v === false || v == null ? '' : escapar(v))
+// Tudo que entra por ${} é escapado, menos outro pedaço de html``
+export const html = (partes, ...vs) => new Html(partes.reduce((s, p, i) => s + p + (i < vs.length ? valor(vs[i]) : ''), ''))
+
+export const reais = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const fuso = { timeZone: 'America/Sao_Paulo' }
+export const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { ...fuso, hour: '2-digit', minute: '2-digit' })
+export const diaLongo = (t) => {
+  const s = new Date(t).toLocaleDateString('pt-BR', { ...fuso, weekday: 'long', day: '2-digit', month: '2-digit' })
+  return s[0].toUpperCase() + s.slice(1)
+}
+export const audio = (a) => ({ DUB: 'Dublado', LEG: 'Legendado', NAC: 'Nacional' })[a] ?? a
+export const TIPO = { inteira: 'Inteira', meia: 'Meia' }
+export const ESPECIAL = { C: 'Espaço para cadeirante', M: 'Mobilidade reduzida', A: 'Acompanhante', O: 'Poltrona para obeso' }
+
+export async function api(caminho, dados) {
+  let r
+  try {
+    const imagem = dados instanceof Blob
+    r = await fetch(`/api${caminho}`, dados && { method: 'POST', headers: { 'Content-Type': imagem ? dados.type : 'application/json' }, body: imagem ? dados : JSON.stringify(dados) })
+  } catch { throw Object.assign(new Error('Sem conexão. Confira a internet e tente de novo.'), { status: 0 }) }
+  const corpo = await r.json().catch(() => ({ erro: 'Algo deu errado aqui. Tente de novo.' }))
+  if (!r.ok) throw Object.assign(new Error(corpo.erro), { ...corpo, status: r.status })
+  return corpo
+}
+
+let relogio
+export function avisar(texto) {
+  const el = document.getElementById('aviso')
+  el.textContent = texto
+  el.classList.add('visivel')
+  clearTimeout(relogio)
+  relogio = setTimeout(() => el.classList.remove('visivel'), 5000)
+}
