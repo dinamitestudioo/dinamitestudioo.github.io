@@ -5,7 +5,7 @@
 :root {
   --fundo: #240306; --base: #380810; --alto: #4d0f19; --linha: #5f1c28; --borda: #c08a94;
   --texto: #fff6f6; --apoio: #e4c6cb; --vermelho: #dc111b; --amarelo: #ffd23f; --verde: #5bd384; --alerta: #ffb8ab;
-  --lado: max(20px, calc(50vw - 600px));
+  --lado: max(20px, calc(50vw - 600px)); --topo: 103px;
   color-scheme: dark;
 }
 * { box-sizing: border-box }
@@ -37,6 +37,12 @@ main:focus { outline: 0 }
 .pular:focus { left: 8px; top: 8px; z-index: 9; background: #fff; color: #000; padding: 8px 12px }
 .faixa-teste { position: relative; z-index: 1; background: var(--amarelo); color: #1b1500; font-weight: 600; text-align: center; font-size: .875rem; padding: 6px 16px }
 .topo { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px var(--lado) }
+/* No site do cliente o menu acompanha a rolagem. Em cima do carrossel, fica só o sombreado. */
+html:has(.fixo) { scroll-padding-top: calc(var(--topo) + 20px) }
+.fixo { position: sticky; top: 0; z-index: 4; height: var(--topo); flex-wrap: nowrap; background: var(--fundo); transition: background-color .2s }
+.fixo::before { content: ''; position: absolute; inset: 0 0 -48px; z-index: -1; background: linear-gradient(#000000d9, #0000008c 45%, #0000); opacity: 0; pointer-events: none; transition: opacity .2s }
+body:has(.carrossel):not(.rolou) .fixo { background: transparent }
+body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .topo nav { display: flex; gap: 28px }
 .topo nav a { display: inline-block; padding: 12px 0; font-weight: 600; text-decoration: none }
 .topo nav a:hover { text-decoration: underline; text-underline-offset: 6px }
@@ -63,13 +69,13 @@ main:focus { outline: 0 }
 .pagina-filme { position: relative; z-index: 0; margin: -28px calc(var(--lado) * -1) 0; padding: 28px var(--lado) }
 .pagina-filme .fundo { top: -160px }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-.carrossel { margin: -28px calc(var(--lado) * -1) 0 }
+.carrossel { margin: calc(-28px - var(--topo)) calc(var(--lado) * -1) 0 }
 .quadro { position: relative; overflow: hidden }
 .trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain }
 .trilho::-webkit-scrollbar { display: none }
-.slide { position: relative; z-index: 0; flex: 0 0 100%; height: clamp(380px, 33.5vw, 72dvh); display: grid; align-items: end; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always }
+.slide { position: relative; z-index: 0; flex: 0 0 100%; height: clamp(480px, 46vw, max(480px, calc(100svh - 80px))); display: grid; align-items: end; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always }
 .slide img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover }
-.slide::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(75deg, #000000d9, #0000008c 32%, #0000 62%) }
+.slide::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #000000b3, #0000 55%), linear-gradient(75deg, #000000d9, #0000008c 32%, #0000 62%) }
 .slide-texto { padding: 40px var(--lado); max-width: calc(var(--lado) * 2 + 640px) }
 .slide h2 { font-size: clamp(1.7rem, 3.8vw, 3rem) }
 .slide .ficha { color: var(--texto); margin: 12px 0 20px }
@@ -166,7 +172,7 @@ button.lugar:hover { box-shadow: 0 0 0 2px #fff }
 /* compra */
 .compra { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start }
 .compra section > .nota { margin-top: 12px }
-.resumo { position: sticky; top: 20px; padding: 22px; background: var(--base) }
+.resumo { position: sticky; top: calc(var(--topo) + 20px); padding: 22px; background: var(--base) }
 .resumo h2 { font-size: 1.1875rem }
 .resumo p { color: var(--apoio); margin: 8px 0 14px }
 .resumo dl div, .pago { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0 }
@@ -366,11 +372,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 }
 @media (max-width: 600px) {
   main { padding-top: 14px }
+  :root { --topo: 80px }
   .marca img { width: 88px }
   .topo nav { gap: 16px } .topo nav a, .topo nav button { font-size: .8125rem }
   .topo nav a[href="/#em-breve"] { display: none }
-  .pagina-filme, .carrossel { margin-top: -14px }
-  .slide { height: auto; aspect-ratio: 5 / 6 }
+  .pagina-filme { margin-top: -14px }
+  .carrossel { margin-top: calc(-14px - var(--topo)) }
+  .slide { height: clamp(420px, 145vw, max(420px, calc(100svh - 110px))) }
   .slide::after { background: linear-gradient(0deg, #000000e6, #0009 35%, #0000 65%) }
   .slide-texto { padding: 20px }
   .slide .ficha { margin: 10px 0 14px }

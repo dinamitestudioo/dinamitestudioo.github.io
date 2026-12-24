@@ -562,6 +562,7 @@ const acoes = {
   mais: (b) => { const i = compra.snacks[b.dataset.valor]; i.qtd = Math.min(20, i.qtd + 1); salvarCompra(); repintarCompra() },
   menos: (b) => { if (--compra.snacks[b.dataset.valor].qtd < 1) compra.snacks.splice(b.dataset.valor, 1); salvarCompra(); repintarCompra() },
 }
+addEventListener('scroll', () => document.body.classList.toggle('rolou', scrollY > 60), { passive: true })
 tela.addEventListener('click', (e) => { const b = e.target.closest('[data-acao]'); if (b) acoes[b.dataset.acao](b) })
 tela.addEventListener('input', (e) => {
   if (e.target.form?.id !== 'pagar') return
