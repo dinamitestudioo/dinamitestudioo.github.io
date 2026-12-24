@@ -302,6 +302,10 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .equipe { --lado: max(20px, calc(50vw - 280px)) }
 .equipe video { width: 100%; aspect-ratio: 1; object-fit: cover; background: #000; margin-top: 16px }
 #leitor { margin-top: 16px }
+.postos { display: grid; gap: 12px; margin-top: 18px }
+.postos button { display: grid; gap: 2px; padding: 16px 18px; background: var(--base); border: 1px solid var(--linha); text-align: left }
+.postos button:hover { border-color: #fff } .postos b { font-size: 1.2rem } .postos span { color: var(--apoio) }
+.posto { display: flex; align-items: center; gap: 6px; margin-top: 8px } .posto button { min-height: 44px; margin-left: auto; padding: 0 4px; text-decoration: underline }
 .situacao { padding: 16px 18px; background: #13602f; color: #fff; margin-bottom: 18px }
 .situacao h1 { font-size: 1.6rem }
 .situacao.ruim { background: #c8101a } .situacao.atencao { background: var(--amarelo); color: #1b1500 }

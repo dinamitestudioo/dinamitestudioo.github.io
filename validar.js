@@ -1,14 +1,20 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=bde182fb41'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=be52fb64c0'
 
 const tela = document.getElementById('tela')
 let camera = null
 let pedido = null
 
+// Cada aparelho mostra só a parte de quem o usa. Pergunta de novo a cada PIN, porque o aparelho pode trocar de mão.
+const POSTOS = { portaria: ['Portaria', 'Libera a entrada'], balcao: ['Balcão', 'Entrega os snacks'], ambos: ['Os dois', 'Uma pessoa cuida de tudo'] }
+let posto = null
+try { posto = localStorage.getItem('posto') } catch {}
+function escolherPosto(p) { posto = p; try { p ? localStorage.setItem('posto', p) : localStorage.removeItem('posto') } catch {} }
+
 const mostrar = (c) => { tela.innerHTML = c }
 function desligar() { camera?.getTracks().forEach((t) => t.stop()); camera = null }
 
 const cabecalho = (nome, dentro) => { document.getElementById('quem').textContent = nome || 'Equipe'; document.getElementById('sair').hidden = !dentro }
-async function abrirTurno() { const { nome } = await api('/equipe/turno'); cabecalho(nome, true); telaLeitura() }
+async function abrirTurno() { const { nome } = await api('/equipe/turno'); cabecalho(nome, true); POSTOS[posto] ? telaLeitura() : telaPosto() }
 
 function telaPin(erro = '') {
   desligar()
@@ -18,10 +24,16 @@ function telaPin(erro = '') {
   document.getElementById('campo-pin').focus()
 }
 
+function telaPosto() {
+  desligar()
+  mostrar(html`<h1>Onde você está?</h1><div class="postos">${Object.entries(POSTOS).map(([p, [nome, faz]]) => html`<button data-acao="posto" data-valor="${p}"><b>${nome}</b><span>${faz}</span></button>`)}</div>`)
+}
+
 function telaLeitura() {
   desligar()
   pedido = null
   mostrar(html`<h1>Ler ingresso</h1>
+    <p class="posto">Posto: <b>${POSTOS[posto][0]}</b><button data-acao="trocar">Trocar</button></p>
     <div id="leitor"><button class="botao" data-acao="camera">Abrir câmera</button></div>
     <form id="codigo"><label for="campo-codigo">Ou digite o código</label><div class="linha"><input id="campo-codigo" name="codigo" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" required><button class="botao">Buscar</button></div></form>`)
 }
@@ -67,8 +79,13 @@ function telaPedido(feito) {
   const p = pedido
   const faltam = p.ingressos.filter((i) => !i.entrou)
   const snacks = p.snacks.filter((s) => !s.entregue)
+  const entrada = posto !== 'balcao', balcao = posto !== 'portaria'
   const [classe, titulo, texto] = feito ? ['', ...feito]
-    : !faltam.length && snacks.length ? ['', 'Snacks para entregar', 'As entradas deste pedido já foram usadas.']
+    : !entrada && !p.snacks.length ? ['ruim', 'Sem snacks', 'Este pedido só tem ingressos.']
+    : !entrada && !snacks.length ? ['ruim', 'Snacks já entregues', `Retirados às ${hora(p.snacks[0].entregue)}.`]
+    : !entrada && p.foraDoHorario ? ['atencao', 'Outro horário', 'Confira o dia e a hora da sessão antes de entregar.']
+    : !entrada ? ['', 'Snacks para entregar', 'Confira os itens abaixo.']
+    : balcao && !faltam.length && snacks.length ? ['', 'Snacks para entregar', 'As entradas deste pedido já foram usadas.']
     : !faltam.length ? ['ruim', 'Ingresso já usado', 'Todos deste pedido já entraram.']
     : p.foraDoHorario ? ['atencao', 'Outro horário', 'Confira o dia e a hora da sessão antes de liberar.']
     : ['', 'Ingresso válido', `${faltam.length} ${faltam.length === 1 ? 'pessoa para entrar' : 'pessoas para entrar'}.`]
@@ -76,11 +93,12 @@ function telaPedido(feito) {
     <div class="conferencia">
       ${p.teste && html`<p class="erro">Compra de teste: nada foi pago.</p>`}
       <div><h2>${p.filme.titulo}</h2><p>${diaLongo(p.sessao.inicio)}, ${hora(p.sessao.inicio)}, ${audio(p.sessao.audio)}<br>${p.nome}, ${reais(p.total)}</p></div>
-      <form id="entrada"><ul>${p.ingressos.map((i) => html`<li>${i.entrou
+      ${entrada && html`<form id="entrada"><ul>${p.ingressos.map((i) => html`<li>${i.entrou
         ? html`<b>${i.lugar}</b> ${TIPO[i.tipo]}<em>Entrou ${hora(i.entrou)}</em>`
         : html`<label><input type="checkbox" name="lugar" value="${i.lugar}" checked><span><b>${i.lugar}</b> ${TIPO[i.tipo]}${i.tipo === 'meia' && html`<small>Conferir documento da meia</small>`}${ESPECIAL[i.especial] && html`<small>${ESPECIAL[i.especial]}</small>`}</span></label>`}</li>`)}</ul>
-        ${faltam.length > 0 && html`<p></p><button class="botao">${p.foraDoHorario ? 'Liberar mesmo assim' : 'Liberar entrada'}</button>`}</form>
-      ${p.snacks.length > 0 && html`<h2>Snacks</h2><ul>${p.snacks.map((s) => html`<li><span><b>${s.qtd}x ${s.nome}</b><br>${s.escolhas.join(', ')}</span>${s.entregue && html`<em>Entregue ${hora(s.entregue)}</em>`}</li>`)}</ul>
+        ${faltam.length > 0 && html`<p></p><button class="botao">${p.foraDoHorario ? 'Liberar mesmo assim' : 'Liberar entrada'}</button>`}</form>`}
+      ${!balcao && snacks.length > 0 && html`<p class="nota">Este pedido tem snacks para retirar no balcão, com o mesmo QR Code.</p>`}
+      ${balcao && p.snacks.length > 0 && html`<h2>Snacks</h2><ul>${p.snacks.map((s) => html`<li><span><b>${s.qtd}x ${s.nome}</b><br>${s.escolhas.join(', ')}</span>${s.entregue && html`<em>Entregue ${hora(s.entregue)}</em>`}</li>`)}</ul>
         ${snacks.length > 0 && html`<button class="botao" data-acao="entregar">Entregar snacks</button>`}`}
       <button class="botao-fino" data-acao="outro">Ler outro</button>
     </div>`)
@@ -95,13 +113,15 @@ tela.addEventListener('click', (e) => {
   if (!acao) return
   if (acao.dataset.acao === 'camera') abrirCamera()
   if (acao.dataset.acao === 'outro') telaLeitura()
+  if (acao.dataset.acao === 'trocar') telaPosto()
+  if (acao.dataset.acao === 'posto') { escolherPosto(acao.dataset.valor); telaLeitura() }
   if (acao.dataset.acao === 'entregar') { acao.disabled = true; mudar('snacks', {}, ['Snacks entregues', 'Pedido marcado como retirado.']) }
 })
 tela.addEventListener('submit', async (e) => {
   e.preventDefault()
   const dados = new FormData(e.target)
   if (e.target.id === 'pin') {
-    try { await api('/equipe/entrar', { pin: dados.get('pin') }); await abrirTurno() } catch (erro) { telaPin(erro.message) }
+    try { await api('/equipe/entrar', { pin: dados.get('pin') }); escolherPosto(null); await abrirTurno() } catch (erro) { telaPin(erro.message) }
   }
   if (e.target.id === 'codigo') buscar(dados.get('codigo'))
   if (e.target.id === 'entrada') {
