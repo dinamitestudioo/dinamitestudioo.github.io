@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=c326e2e38b'
-import * as acessos from './acessos.js?v=c326e2e38b'
-import * as editar from './editar.js?v=c326e2e38b'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=d6a1cf818d'
+import * as acessos from './acessos.js?v=d6a1cf818d'
+import * as editar from './editar.js?v=d6a1cf818d'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')

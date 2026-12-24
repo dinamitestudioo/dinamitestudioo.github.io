@@ -1,8 +1,9 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=c326e2e38b'
-import { cartaz, fundo } from './cartazes.js?v=c326e2e38b'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=c326e2e38b'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=c326e2e38b'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=c326e2e38b'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=d6a1cf818d'
+import { privacidade } from './privacidade.js?v=d6a1cf818d'
+import { cartaz, fundo } from './cartazes.js?v=d6a1cf818d'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=d6a1cf818d'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=d6a1cf818d'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=d6a1cf818d'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }
@@ -80,6 +81,8 @@ async function abrir() {
       if (minha === rota) telaIngresso(p)
     } else if (pagina === 'pagamento') await telaEspera(id ?? '', minha)
     else if (pagina === 'meus-ingressos') await telaMeus(minha)
+    else if (pagina === 'minha-conta') await telaMinhaConta(minha)
+    else if (pagina === 'privacidade') mostrar(privacidade(), 'Privacidade')
     else telaErro('Página não encontrada', 'Este endereço não existe.')
   } catch (e) {
     if (minha === rota && e.status === 401) return pedirConta()
@@ -183,7 +186,7 @@ function telaConta(valores = {}) {
       <p class="erro" id="erro-geral" role="alert"></p>
       <button class="botao">${criar ? 'Criar conta' : 'Entrar'}</button>
     </form>
-    ${criar && html`<p class="nota">Usamos seus dados só para identificar a compra e avisar se a sessão mudar.</p>`}
+    ${criar && html`<p class="nota">Usamos seus dados só para identificar a compra e avisar se a sessão mudar. <a href="/privacidade">Ver a política de privacidade</a></p>`}
   </section>`, criar ? 'Criar conta' : 'Entrar')
 }
 
@@ -486,8 +489,36 @@ async function telaMeus(minha) {
   mostrar(html`<section class="meus"><h1>Meus ingressos</h1>
     ${pedidos.length ? html`<ul class="cardapio">${pedidos.map((p) => html`<li><div><b>${p.filme.titulo}</b><span>${diaLongo(p.sessao.inicio)}, ${hora(p.sessao.inicio)}. ${p.ingressos.map((i) => i.lugar).join(', ')}</span></div>${p.status === 'cancelado' ? html`<em class="cancelado">Cancelado</em>` : html`<a class="botao-fino" href="/ingresso/${p.codigo}">Abrir</a>`}</li>`)}</ul>`
       : html`<p class="nota">Você ainda não comprou ingressos.</p><a class="botao" href="/">Ver filmes</a>`}
-    <p class="sair">${conta.nome}, ${conta.email} <button class="botao-fino" data-acao="sair">Sair</button></p>
+    <p class="sair">${conta.nome}, ${conta.email} <a class="botao-fino" href="/minha-conta">Minha conta</a> <button class="botao-fino" data-acao="sair">Sair</button></p>
   </section>`, 'Meus ingressos')
+}
+
+async function telaMinhaConta(minha) {
+  const { cliente: c } = await api('/conta')
+  if (minha !== rota) return
+  if (!c) return pedirConta()
+  mostrar(html`<section class="conta"><a class="voltar" href="/meus-ingressos">Voltar</a><h1>Minha conta</h1>
+    <dl class="dados"><dt>Nome</dt><dd>${c.nome}</dd><dt>E-mail</dt><dd>${c.email}</dd><dt>Celular</dt><dd>${c.celular || 'Não informado'}</dd><dt>Acesso</dt><dd>${c.temSenha ? 'E-mail e senha' : 'Google'}</dd></dl>
+    <h2>Excluir conta</h2><p class="nota">Apagamos seu nome, e-mail e celular do site, e você perde o acesso aos ingressos antigos. A venda continua registrada, sem o seu nome. Não dá para desfazer. <a href="/privacidade">Ver a política de privacidade</a></p>
+    <form id="excluir" novalidate>
+      ${c.temSenha && html`<label for="senha">Sua senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" aria-describedby="erro-senha"><p class="erro" id="erro-senha"></p>`}
+      <label class="certeza"><input type="checkbox" name="certeza"> Quero excluir minha conta</label>
+      <p class="erro" id="erro-geral" role="alert"></p><button class="botao">Excluir conta</button></form>
+  </section>`, 'Minha conta')
+}
+async function excluirConta(form) {
+  for (const el of form.querySelectorAll('.erro')) el.textContent = ''
+  if (!form.elements.certeza.checked) return mostrarErro(new Error('Marque que você quer excluir a conta.'))
+  const botao = form.querySelector('.botao')
+  botao.disabled = true
+  try { await api('/conta/excluir', { senha: form.elements.senha?.value }) } catch (e) {
+    if (e.status === 401) return pedirConta()
+    botao.disabled = false
+    return mostrarErro(e)
+  }
+  conta = null; compra = null
+  salvarCompra(); pintarConta(); ir('/', true)
+  avisar('Sua conta foi excluída.')
 }
 
 // ---------- ações ----------
@@ -609,6 +640,7 @@ async function continuar() {
 tela.addEventListener('submit', async (e) => {
   e.preventDefault()
   if (e.target.id === 'acesso') return acessar(e.target)
+  if (e.target.id === 'excluir') return excluirConta(e.target)
   if (enviando) return
   const { metodo, cpf = '', titular = '' } = Object.fromEntries(new FormData(e.target))
   if (simulado() && metodo === 'pix' && !pixTeste) { pixTeste = true; repintarCompra(); return scrollTo(0, 0) }

@@ -246,6 +246,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .ou::before, .ou::after { content: ''; flex: 1; border-top: 1px solid var(--linha) }
 .conta form .botao { width: 100% }
 .conta form + .nota { margin-top: 16px }
+.conta h2 { margin: 36px 0 8px }
+.dados { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; margin: 20px 0 } .dados dt { color: var(--apoio) } .dados dd { margin: 0; overflow-wrap: anywhere }
+.conta .certeza { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 12px; font-weight: 400 } .conta .certeza input { width: 22px; height: 22px; min-height: 0; accent-color: var(--vermelho) }
+.texto { max-width: 70ch } .texto h2 { margin: 30px 0 8px; font-size: 1.25rem } .texto p, .texto ul { margin: 0 0 12px } .texto ul { display: grid; gap: 6px; padding-left: 20px; list-style: disc }
+.texto .preencher { padding: 14px 18px; border: 1px solid var(--amarelo) }
+.link-privacidade { display: inline-flex; align-items: center; min-height: 44px; order: 1; margin-left: auto }
 
 /* pagamento */
 #pagar label:not(.forma), .rotulo, .pix label { display: block; margin: 16px 0 6px; font-weight: 600 }
@@ -476,3 +482,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
   .topo, .rodape, .faixa-teste, .acoes, .nota, .pronto > h1, .pronto > p, #aviso { display: none }
   body { background: #fff } .ingresso { border: 1px solid #000 } .picote::before, .picote::after { display: none }
 }
+
+/* conta e privacidade */
+.meus .sair { justify-content: flex-start; gap: 10px } .meus .sair a { margin-left: auto }
+.texto .preencher { margin: 16px 0 }
+@media (max-width: 700px) { .rodape > p:first-child { flex-basis: 100% } .link-privacidade { margin-left: 0 } .meus .sair a { margin-left: 0 } }
