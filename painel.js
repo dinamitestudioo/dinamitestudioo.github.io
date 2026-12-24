@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=ca54a946b2'
-import * as acessos from './acessos.js?v=ca54a946b2'
-import * as editar from './editar.js?v=ca54a946b2'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=fbf9efc543'
+import * as acessos from './acessos.js?v=fbf9efc543'
+import * as editar from './editar.js?v=fbf9efc543'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -24,6 +24,7 @@ const TIPO_COLUNA = { Filme: 'chave', Cliente: 'chave', Produto: 'chave', Detalh
 const tabela = (nome, colunas, linhas) => html`<div class="rolar" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${colunas.map((c) => html`<th scope="col" class="${TIPO_COLUNA[c]}">${c}</th>`)}</tr></thead><tbody>${linhas.map((l) => html`<tr>${l.map((c, i) => html`<td class="${TIPO_COLUNA[colunas[i]]}" data-coluna="${colunas[i]}">${c}</td>`)}</tr>`)}</tbody></table></div>`
 
 function telaSenha(erro = '') {
+  uso = Date.now()
   menu.hidden = true
   mostrar(html`<form id="senha" class="porta"><h1>Painel do dono</h1><label for="campo-senha">Senha</label><input id="campo-senha" name="senha" type="password" autocomplete="current-password" required>
     <p class="erro" role="alert">${erro}</p><button class="botao">Entrar</button></form>`, 'Entrar')
@@ -50,8 +51,9 @@ async function telaVendas(minha) {
       <div class="alternar" role="group" aria-label="Período">${atalhos.map(([nome, d]) => html`<button type="button" data-acao="atalho" data-valor="${d}" aria-pressed="${v.de === hojeMais(d) && v.ate === hojeMais(0)}">${nome}</button>`)}</div>
       <label>De <input type="date" name="de" value="${v.de}" required></label><label>até <input type="date" name="ate" value="${v.ate}" required></label>
       <button class="botao-fino">Ver</button>
-      <a class="botao-fino" href="/api/dono/vendas.csv?de=${v.de}&ate=${v.ate}" download>Baixar planilha</a>
     </form>
+    <details class="planilha"><summary>Baixar planilha deste período</summary><form id="planilha" class="editar" data-de="${v.de}" data-ate="${v.ate}"><p class="nota">Ela leva nome, e-mail e celular dos clientes. Guarde em lugar seguro.</p>
+      <label>Sua senha do painel<input name="senha" type="password" autocomplete="current-password" required></label><p class="erro" role="alert"></p><button class="botao">Baixar</button></form></details>
     <p class="nota">Conta pelo dia em que a compra foi paga.</p>
     ${v.testes > 0 && html`<p class="erro">${v.testes === v.pedidos ? 'Todas as compras' : contar(v.testes, 'compra', 'compras')} deste período ${v.testes === 1 && v.pedidos > 1 ? 'é' : 'são'} de teste. Nenhum dinheiro entrou por elas.</p>`}
     <dl class="numeros">
@@ -294,6 +296,16 @@ tela.addEventListener('submit', (e) => {
     const novo = `#compras/${encodeURIComponent(d.get('busca').trim())}`
     if (location.hash === novo) abrir(); else location.hash = novo
   }
+  if (f.id === 'planilha') executar(f, async () => {
+    const { nome, texto } = await api('/dono/planilha', { ...f.dataset, senha: d.get('senha') })
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([texto], { type: 'text/csv' })), download: nome })
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+    f.reset()
+    f.querySelector('.erro').textContent = ''
+    f.querySelector('.botao').disabled = false
+    avisar('Planilha baixada.')
+  })
   if (f.id === 'cancelar') executar(f, async () => { const p = await api(`/dono/pedidos/${f.dataset.codigo}/cancelar`, { motivo: d.get('motivo'), senha: d.get('senha') }); await telaCompra(visita, p.codigo, p); scrollTo(0, 0); avisar('Compra cancelada. Os lugares voltaram à venda.') })
   if (f.id === 'bloquear') executar(f, async () => {
     const lugares = marcados
@@ -304,6 +316,30 @@ tela.addEventListener('submit', (e) => {
     if (vendidos.length) document.getElementById('lado').innerHTML = html`<h2>Já vendidos em outras sessões</h2><p class="nota">O bloqueio não cancela estas vendas. Fale com os clientes.</p><ul class="fatos">${vendidos.map((v) => html`<li><a href="#sessao/${v.sessao}">${v.lugar}, ${quando(v.inicio)}</a></li>`)}</ul>`
   })
 })
-document.getElementById('sair').addEventListener('click', async () => { await api('/dono/sair', {}).catch(() => {}); visita++; telaSenha() })
+const sair = (aviso) => { visita++; telaSenha(aviso); return api('/dono/sair', {}).catch(() => {}) }
+document.getElementById('sair').addEventListener('click', () => sair())
+
+// ---------- fechar sozinho depois de 30 minutos sem uso ----------
+// O servidor também fecha. Aqui a tela some, e quem está só lendo ou digitando não é desconectado.
+const PARADO = 30 * 60_000
+let uso = Date.now(), avisado = uso
+const ultimoUso = () => Math.max(uso, Number(localStorage.getItem('painel-uso')) || 0) // vale para todas as abas
+const conferirUso = () => {
+  if (menu.hidden || Date.now() - ultimoUso() < PARADO) return false
+  sair('O painel fechou porque ficou 30 minutos sem uso.')
+  return true
+}
+const usou = () => {
+  if (conferirUso() || Date.now() - uso < 5000) return
+  uso = Date.now()
+  localStorage.setItem('painel-uso', uso)
+}
+for (const tipo of ['pointerdown', 'pointermove', 'keydown', 'scroll']) addEventListener(tipo, usou, { passive: true, capture: true })
+document.addEventListener('visibilitychange', conferirUso)
+setInterval(() => {
+  if (menu.hidden || conferirUso() || uso <= avisado) return
+  avisado = Date.now()
+  api('/dono/turno').catch((e) => { if (e.status === 401 && !menu.hidden) { visita++; telaSenha('Seu acesso venceu. Entre de novo.') } })
+}, 60_000)
 addEventListener('hashchange', () => abrir())
 abrir()
