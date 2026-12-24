@@ -1,5 +1,5 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=8dc2b7e635'
-import * as editar from './editar.js?v=8dc2b7e635'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=ab7f28fd91'
+import * as editar from './editar.js?v=ab7f28fd91'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
