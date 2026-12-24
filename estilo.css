@@ -49,6 +49,9 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .marca { display: block; line-height: 0 }
 .marca img { width: 112px; height: auto }
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 22px var(--lado); background: var(--base); color: var(--apoio); font-size: .9375rem }
+.credito { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: .8125rem }
+.credito a { padding: 6px 0 }
+.credito img { display: block; width: 96px; height: auto }
 .nota { color: var(--apoio); font-size: .9375rem; max-width: 62ch }
 .carregando { padding: 90px 0; text-align: center; color: var(--apoio) }
 .erro { color: var(--alerta); font-weight: 600; font-size: .9375rem }
