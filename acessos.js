@@ -1,0 +1,68 @@
+// Tela "Acessos" do painel: segundo código do dono e PIN de cada pessoa da equipe
+import { api, avisar, hora, html } from './comum.js?v=c746b45cb5'
+
+const fim = (botao) => html`<p class="erro" role="alert"></p><button class="botao">${botao}</button>`
+const campoSenha = html`<label>Sua senha do painel<input name="senha" type="password" autocomplete="current-password" required></label>`
+const campoCodigo = (rotulo) => html`<label>${rotulo}<input name="codigo" autocomplete="one-time-code" autocapitalize="off" maxlength="12" required></label>`
+const dia = (t) => new Date(t).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })
+
+const codigo = ({ ligado, reservas }) => (ligado ? html`<p><strong class="ligado">Ligado.</strong> Para entrar no painel é preciso a senha e o código do seu celular.</p>
+    <p class="${reservas < 3 ? 'erro' : 'nota'}">Códigos de reserva que ainda valem: ${reservas}.${reservas < 3 && ' Desligue e ligue de novo para receber outros.'}</p>
+    <details class="desligar"><summary>Desligar ou trocar de celular</summary><form id="codigo-desligar" class="editar"><p class="nota">Para trocar de celular, desligue aqui e ligue de novo no aparelho novo.</p>${campoSenha}${campoCodigo('Código do aplicativo ou de reserva')}${fim('Desligar')}</form></details>`
+  : html`<p><strong class="cancelado">Desligado.</strong> Hoje, quem descobrir a senha entra no painel.</p>
+    <p class="nota">Com ele ligado, o painel também pede um número que só aparece no seu celular. Use um aplicativo gratuito, como o Google Authenticator.</p>
+    <form id="codigo-comecar" class="editar">${campoSenha}${fim('Ligar o segundo código')}</form>`)
+
+export const tela = (a) => html`<h1>Acessos</h1>
+  <section id="codigo-dono"><h2>Segundo código do dono</h2>${codigo(a.codigo)}</section>
+  <section><h2>Equipe da portaria</h2>
+    <p class="nota">Cada pessoa entra em <b>/validar</b> com o próprio PIN, e o histórico mostra quem liberou cada ingresso.${a.pinGeral && ' Por enquanto todos usam o PIN geral. Ele deixa de valer quando você criar o primeiro acesso.'}</p>
+    <div id="pin-novo" role="status"></div>
+    ${a.equipe.length > 0 ? html`<ul class="pessoas">${a.equipe.map((p) => html`<li><span><b>${p.nome}</b><small>${p.ultimo ? `Último acesso: ${dia(p.ultimo)} às ${hora(p.ultimo)}` : 'Ainda não entrou'}</small></span>
+      <button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/pin" data-certeza="Confirmar novo PIN">Novo PIN</button><button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/tirar" data-certeza="Confirmar: tirar">Tirar acesso</button></li>`)}</ul>`
+      : !a.pinGeral && html`<p class="erro">Ninguém tem acesso à portaria agora.</p>`}
+    <form id="pessoa" class="editar"><label>Nome da pessoa<input name="nome" maxlength="40" autocomplete="off" required></label>${fim('Criar acesso')}</form>
+  </section>`
+
+const mostrarPin = ({ nome, pin }) => {
+  document.getElementById('pin-novo').innerHTML = html`<div class="exemplo"><p>PIN de <b>${nome}</b></p><p class="segredo">${pin}</p><p class="nota">Anote e entregue só para essa pessoa. Ele não aparece de novo.</p></div>`
+  document.getElementById('pin-novo').scrollIntoView({ block: 'center' })
+}
+
+// Cada formulário recebe os dados e "recarregar", que busca a tela de novo
+export const FORMULARIOS = {
+  async 'codigo-comecar'(d) {
+    const { segredo, qr } = await api('/dono/codigo/comecar', d)
+    const parte = document.getElementById('codigo-dono')
+    parte.innerHTML = html`<h2>Segundo código do dono</h2><div class="ligar"><div id="qr" role="img" aria-label="QR Code para o aplicativo autenticador"></div><div>
+      <ol><li>Abra o aplicativo autenticador no celular.</li><li>Toque em adicionar e aponte para este QR Code.</li><li>Digite aqui o número que aparecer.</li></ol>
+      <p class="nota">Sem câmera? Digite esta chave no aplicativo: <b class="chave-secreta">${segredo.match(/.{4}/g).join(' ')}</b></p>
+      <form id="codigo-ligar" class="editar">${campoCodigo('Número de 6 dígitos')}${fim('Confirmar')}</form></div></div>`
+    document.getElementById('qr').innerHTML = qr // desenho feito pelo nosso servidor
+    parte.querySelector('input').focus()
+  },
+  async 'codigo-ligar'(d) {
+    const { reservas } = await api('/dono/codigo/ligar', d)
+    document.getElementById('codigo-dono').innerHTML = html`<h2>Segundo código do dono</h2><p><strong class="ligado">Ligado.</strong></p>
+      <div class="exemplo"><p><b>Guarde estes códigos de reserva agora.</b> Eles não aparecem de novo. Se perder o celular, cada um serve para entrar uma vez.</p><ul class="reservas">${reservas.map((r) => html`<li>${r}</li>`)}</ul></div>
+      <p class="acoes-codigo"><button class="botao-fino" data-acao="copiar" data-valor="${reservas.join('\n')}">Copiar códigos</button><button class="botao" data-acao="atualizar">Já guardei</button></p>`
+    scrollTo(0, 0)
+  },
+  async 'codigo-desligar'(d, recarregar) { await api('/dono/codigo/desligar', d); await recarregar(); avisar('Segundo código desligado.') },
+  async pessoa(d, recarregar) { const r = await api('/dono/equipe', d); await recarregar(); mostrarPin(r) },
+}
+
+export async function mudarPessoa(caminho, botao, recarregar) {
+  if (!botao.dataset.certo) { // o primeiro clique só pergunta
+    const antes = botao.textContent
+    botao.dataset.certo = '1'
+    botao.textContent = botao.dataset.certeza
+    setTimeout(() => { delete botao.dataset.certo; botao.textContent = antes }, 5000)
+    return
+  }
+  botao.disabled = true
+  const r = await api(`/dono/equipe/${caminho}`, {})
+  await recarregar()
+  if (r.pin) mostrarPin(r); else avisar(`${r.nome} não entra mais na portaria.`)
+}
+export const copiar = (texto) => navigator.clipboard.writeText(texto).then(() => avisar('Códigos copiados.'), () => avisar('Não deu para copiar. Anote os códigos.'))

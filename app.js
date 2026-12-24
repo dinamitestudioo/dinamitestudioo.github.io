@@ -1,8 +1,8 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=ab7f28fd91'
-import { cartaz, fundo } from './cartazes.js?v=ab7f28fd91'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=ab7f28fd91'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=ab7f28fd91'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=ab7f28fd91'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=c746b45cb5'
+import { cartaz, fundo } from './cartazes.js?v=c746b45cb5'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=c746b45cb5'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=c746b45cb5'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=c746b45cb5'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }

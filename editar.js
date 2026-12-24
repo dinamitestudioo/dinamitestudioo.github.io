@@ -1,6 +1,6 @@
 // Telas do painel em que o dono muda filmes, sessões, cardápio e preços
-import { api, avisar, html, reais } from './comum.js?v=ab7f28fd91'
-import { cartaz } from './cartazes.js?v=ab7f28fd91'
+import { api, avisar, html, reais } from './comum.js?v=c746b45cb5'
+import { cartaz } from './cartazes.js?v=c746b45cb5'
 
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const SITUACAO = { breve: 'Em breve', encerrado: 'Já saiu de cartaz', fora: 'Fora do site' }

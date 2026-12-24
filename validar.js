@@ -1,4 +1,4 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=ab7f28fd91'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=c746b45cb5'
 
 const tela = document.getElementById('tela')
 let camera = null
@@ -7,9 +7,13 @@ let pedido = null
 const mostrar = (c) => { tela.innerHTML = c }
 function desligar() { camera?.getTracks().forEach((t) => t.stop()); camera = null }
 
+const cabecalho = (nome, dentro) => { document.getElementById('quem').textContent = nome || 'Equipe'; document.getElementById('sair').hidden = !dentro }
+async function abrirTurno() { const { nome } = await api('/equipe/turno'); cabecalho(nome, true); telaLeitura() }
+
 function telaPin(erro = '') {
   desligar()
-  mostrar(html`<h1>Entrada da equipe</h1><form id="pin"><label for="campo-pin">PIN</label><input id="campo-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
+  cabecalho('', false)
+  mostrar(html`<h1>Entrada da equipe</h1><form id="pin"><label for="campo-pin">Seu PIN</label><input id="campo-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
     <p class="erro" role="alert">${erro}</p><button class="botao">Entrar</button></form>`)
   document.getElementById('campo-pin').focus()
 }
@@ -97,7 +101,7 @@ tela.addEventListener('submit', async (e) => {
   e.preventDefault()
   const dados = new FormData(e.target)
   if (e.target.id === 'pin') {
-    try { await api('/equipe/entrar', { pin: dados.get('pin') }); telaLeitura() } catch (erro) { telaPin(erro.message) }
+    try { await api('/equipe/entrar', { pin: dados.get('pin') }); await abrirTurno() } catch (erro) { telaPin(erro.message) }
   }
   if (e.target.id === 'codigo') buscar(dados.get('codigo'))
   if (e.target.id === 'entrada') {
@@ -108,4 +112,5 @@ tela.addEventListener('submit', async (e) => {
   }
 })
 
-api('/equipe/turno').then(telaLeitura, (e) => telaPin(e.status === 401 ? '' : e.message))
+document.getElementById('sair').addEventListener('click', async () => { await api('/equipe/sair', {}).catch(() => {}); telaPin() })
+abrirTurno().catch((e) => telaPin(e.status === 401 ? '' : e.message))
