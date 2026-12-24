@@ -1,9 +1,11 @@
 // Tela "Acessos" do painel: segundo código do dono e PIN de cada pessoa da equipe
-import { api, avisar, hora, html } from './comum.js?v=be52fb64c0'
+import { api, avisar, hora, html } from './comum.js?v=ca54a946b2'
 
 const fim = (botao) => html`<p class="erro" role="alert"></p><button class="botao">${botao}</button>`
 const campoSenha = html`<label>Sua senha do painel<input name="senha" type="password" autocomplete="current-password" required></label>`
 const campoCodigo = (rotulo) => html`<label>${rotulo}<input name="codigo" autocomplete="one-time-code" autocapitalize="off" maxlength="12" required></label>`
+const POSTOS = { portaria: 'Portaria: libera a entrada', balcao: 'Balcão: entrega os snacks', ambos: 'Os dois' }
+const campoPosto = (atual) => html`<label>Onde trabalha<select name="posto" required>${!atual && html`<option value="">Escolha</option>`}${Object.entries(POSTOS).map(([p, n]) => html`<option value="${p}" ${p === atual ? 'selected' : ''}>${n}</option>`)}</select></label>`
 const dia = (t) => new Date(t).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })
 
 const codigo = ({ ligado, reservas }) => (ligado ? html`<p><strong class="ligado">Ligado.</strong> Para entrar no painel é preciso a senha e o código do seu celular.</p>
@@ -20,13 +22,14 @@ const formCopias = html`<form id="copias-proteger" class="editar"><p class="nota
 
 export const tela = (a) => html`<h1>Acessos</h1>
   <section id="codigo-dono"><h2>Segundo código do dono</h2>${codigo(a.codigo)}</section>
-  <section><h2>Equipe da portaria</h2>
-    <p class="nota">Cada pessoa entra em <b>/validar</b> com o próprio PIN, e o histórico mostra quem liberou cada ingresso.${a.pinGeral && ' Por enquanto todos usam o PIN geral. Ele deixa de valer quando você criar o primeiro acesso.'}</p>
+  <section><h2>Equipe</h2>
+    <p class="nota">Cada pessoa entra em <b>/validar</b> com o próprio PIN, vê só a parte do seu posto, e o histórico mostra quem liberou cada ingresso.${a.pinGeral && ' Por enquanto todos usam o PIN geral. Ele deixa de valer quando você criar o primeiro acesso.'}</p>
     <div id="pin-novo" role="status"></div>
-    ${a.equipe.length > 0 ? html`<ul class="pessoas">${a.equipe.map((p) => html`<li><span><b>${p.nome}</b><small>${p.ultimo ? `Último acesso: ${dia(p.ultimo)} às ${hora(p.ultimo)}` : 'Ainda não entrou'}</small></span>
-      <button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/pin" data-certeza="Confirmar novo PIN">Novo PIN</button><button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/tirar" data-certeza="Confirmar: tirar">Tirar acesso</button></li>`)}</ul>`
-      : !a.pinGeral && html`<p class="erro">Ninguém tem acesso à portaria agora.</p>`}
-    <form id="pessoa" class="editar"><label>Nome da pessoa<input name="nome" maxlength="40" autocomplete="off" required></label>${fim('Criar acesso')}</form>
+    ${a.equipe.length > 0 ? html`<ul class="pessoas">${a.equipe.map((p) => html`<li><span><b>${p.nome}</b><small>${POSTOS[p.posto].split(':')[0]}. ${p.ultimo ? `Último acesso: ${dia(p.ultimo)} às ${hora(p.ultimo)}` : 'Ainda não entrou'}</small></span>
+      <button class="botao-fino" data-acao="pessoa" data-valor="${p.id}/tirar" data-certeza="Confirmar: tirar">Tirar acesso</button>
+      <details class="desligar"><summary>Mudar posto ou PIN</summary><form id="pessoa-mudar" class="editar"><input type="hidden" name="pessoa" value="${p.id}"><div class="campos">${campoPosto(p.posto)}${campoSenha}</div><p class="erro" role="alert"></p><button class="botao" name="parte" value="posto">Salvar posto</button> <button class="botao-fino" name="parte" value="pin">Sortear novo PIN</button></form></details></li>`)}</ul>`
+      : !a.pinGeral && html`<p class="erro">Ninguém da equipe tem acesso agora.</p>`}
+    <h3>Novo acesso</h3><form id="pessoa" class="editar"><div class="campos"><label>Nome da pessoa<input name="nome" maxlength="40" autocomplete="off" required></label>${campoPosto()}${campoSenha}</div>${fim('Criar acesso')}</form>
   </section>
   ${a.copias && copias(a.copias)}`
 
@@ -69,6 +72,11 @@ export const FORMULARIOS = {
     await recarregar()
     avisar(falhas ? `Senha ativada, mas ${falhas === 1 ? '1 cópia antiga ficou' : `${falhas} cópias antigas ficaram`} sem proteção. O site tenta de novo a cada hora.` : 'Cópias protegidas.')
   },
+  async 'pessoa-mudar'({ pessoa, parte, ...d }, recarregar) {
+    const r = await api(`/dono/equipe/${pessoa}/${parte}`, d)
+    await recarregar()
+    if (r.pin) mostrarPin(r); else avisar(`Posto de ${r.nome} atualizado.`)
+  },
   async pessoa(d, recarregar) { const r = await api('/dono/equipe', d); await recarregar(); mostrarPin(r) },
 }
 
@@ -83,6 +91,6 @@ export async function mudarPessoa(caminho, botao, recarregar) {
   botao.disabled = true
   const r = await api(`/dono/equipe/${caminho}`, {})
   await recarregar()
-  if (r.pin) mostrarPin(r); else avisar(`${r.nome} não entra mais na portaria.`)
+  avisar(`${r.nome} não entra mais.`)
 }
 export const copiar = (texto) => navigator.clipboard.writeText(texto).then(() => avisar('Copiado.'), () => avisar('Não deu para copiar. Anote em um papel.'))

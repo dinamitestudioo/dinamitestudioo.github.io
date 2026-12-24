@@ -1,4 +1,4 @@
-import { html, nome } from './comum.js?v=be52fb64c0'
+import { html, nome } from './comum.js?v=ca54a946b2'
 
 const TROCA = 6000  // tempo de cada filme na tela
 const CANTO = 0.15  // parte de cada lado que troca de filme ao clicar

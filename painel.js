@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=be52fb64c0'
-import * as acessos from './acessos.js?v=be52fb64c0'
-import * as editar from './editar.js?v=be52fb64c0'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=ca54a946b2'
+import * as acessos from './acessos.js?v=ca54a946b2'
+import * as editar from './editar.js?v=ca54a946b2'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -179,7 +179,7 @@ async function telaCompra(minha, codigo, pronto) {
       ${p.registro.length > 0 && html`<h2>O que aconteceu</h2><ul class="fatos">${p.registro.map((r) => html`<li>${quando(r.quando)}, ${r.quem}: ${r.acao}${r.detalhe && `. ${r.detalhe}`}</li>`)}</ul>`}
       ${p.status === 'pago' && (usado ? html`<p class="nota">Não dá mais para cancelar: alguém já entrou ou os snacks já foram entregues.</p>`
         : html`<h2>Cancelar</h2><form id="cancelar" data-codigo="${p.codigo}"><p class="nota">O ingresso deixa de valer e os lugares voltam à venda. ${p.pagamento ? `Os ${reais(p.total)} são devolvidos ao cliente pelo Mercado Pago. Não dá para desfazer.` : 'Esta compra não passou pelo Mercado Pago, então não há dinheiro para devolver.'}</p>
-        <label for="motivo">Motivo</label><input id="motivo" name="motivo" maxlength="200" required><label class="marcar"><input type="checkbox" required> Quero cancelar esta compra</label>
+        <label for="motivo">Motivo</label><input id="motivo" name="motivo" maxlength="200" required><label class="marcar"><input type="checkbox" required> Quero cancelar esta compra</label><label for="senha-cancelar">Sua senha do painel</label><input id="senha-cancelar" name="senha" type="password" autocomplete="current-password" required>
         <p class="erro" role="alert"></p><button class="botao">Cancelar compra</button></form>`)}
     </section></div>`, p.nome)
 }
@@ -280,7 +280,7 @@ tela.addEventListener('keydown', (e) => {
 tela.addEventListener('submit', (e) => {
   e.preventDefault()
   const f = e.target
-  const d = new FormData(f)
+  const d = new FormData(f, e.submitter)
   if (f.id === 'senha') entrar(d.get('senha'))
   if (f.id === 'codigo') entrar(f.senha, d.get('codigo'))
   if (Object.hasOwn(acessos.FORMULARIOS, f.id)) executar(f, () => acessos.FORMULARIOS[f.id](Object.fromEntries(d), recarregar))
@@ -294,7 +294,7 @@ tela.addEventListener('submit', (e) => {
     const novo = `#compras/${encodeURIComponent(d.get('busca').trim())}`
     if (location.hash === novo) abrir(); else location.hash = novo
   }
-  if (f.id === 'cancelar') executar(f, async () => { const p = await api(`/dono/pedidos/${f.dataset.codigo}/cancelar`, { motivo: d.get('motivo') }); await telaCompra(visita, p.codigo, p); scrollTo(0, 0); avisar('Compra cancelada. Os lugares voltaram à venda.') })
+  if (f.id === 'cancelar') executar(f, async () => { const p = await api(`/dono/pedidos/${f.dataset.codigo}/cancelar`, { motivo: d.get('motivo'), senha: d.get('senha') }); await telaCompra(visita, p.codigo, p); scrollTo(0, 0); avisar('Compra cancelada. Os lugares voltaram à venda.') })
   if (f.id === 'bloquear') executar(f, async () => {
     const lugares = marcados
     const { vendidos } = await api('/dono/lugares/bloquear', { sessao: mapa.sessao.id, lugares, motivo: d.get('motivo'), todas: d.has('todas') })

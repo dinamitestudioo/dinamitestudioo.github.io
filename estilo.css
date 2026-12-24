@@ -422,6 +422,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .pessoas { max-width: 860px; margin: 14px 0 26px }
 .pessoas li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--linha) }
 .pessoas span { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere }
+.pessoas details { flex-basis: 100% } :is(#pessoa, .pessoas) .campos { grid-template-columns: minmax(0, 1fr) }
 .turno { display: flex; align-items: center; gap: 14px; min-width: 0; overflow-wrap: anywhere }
 .turno [hidden] { display: none }
 #codigo-dono .exemplo { margin-top: 12px }

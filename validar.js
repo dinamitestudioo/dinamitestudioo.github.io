@@ -1,4 +1,4 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=be52fb64c0'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=ca54a946b2'
 
 const tela = document.getElementById('tela')
 let camera = null
@@ -6,7 +6,7 @@ let pedido = null
 
 // Cada aparelho mostra só a parte de quem o usa. Pergunta de novo a cada PIN, porque o aparelho pode trocar de mão.
 const POSTOS = { portaria: ['Portaria', 'Libera a entrada'], balcao: ['Balcão', 'Entrega os snacks'], ambos: ['Os dois', 'Uma pessoa cuida de tudo'] }
-let posto = null
+let posto = null, fixo = false // fixo: o dono escolheu o posto desta pessoa
 try { posto = localStorage.getItem('posto') } catch {}
 function escolherPosto(p) { posto = p; try { p ? localStorage.setItem('posto', p) : localStorage.removeItem('posto') } catch {} }
 
@@ -14,7 +14,7 @@ const mostrar = (c) => { tela.innerHTML = c }
 function desligar() { camera?.getTracks().forEach((t) => t.stop()); camera = null }
 
 const cabecalho = (nome, dentro) => { document.getElementById('quem').textContent = nome || 'Equipe'; document.getElementById('sair').hidden = !dentro }
-async function abrirTurno() { const { nome } = await api('/equipe/turno'); cabecalho(nome, true); POSTOS[posto] ? telaLeitura() : telaPosto() }
+async function abrirTurno() { const t = await api('/equipe/turno'); cabecalho(t.nome, true); fixo = t.posto !== 'ambos'; if (fixo) escolherPosto(t.posto); POSTOS[posto] ? telaLeitura() : telaPosto() }
 
 function telaPin(erro = '') {
   desligar()
@@ -33,7 +33,7 @@ function telaLeitura() {
   desligar()
   pedido = null
   mostrar(html`<h1>Ler ingresso</h1>
-    <p class="posto">Posto: <b>${POSTOS[posto][0]}</b><button data-acao="trocar">Trocar</button></p>
+    <p class="posto">Posto: <b>${POSTOS[posto][0]}</b>${!fixo && html`<button data-acao="trocar">Trocar</button>`}</p>
     <div id="leitor"><button class="botao" data-acao="camera">Abrir câmera</button></div>
     <form id="codigo"><label for="campo-codigo">Ou digite o código</label><div class="linha"><input id="campo-codigo" name="codigo" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" required><button class="botao">Buscar</button></div></form>`)
 }
