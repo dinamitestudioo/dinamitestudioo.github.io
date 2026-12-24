@@ -1,5 +1,5 @@
 // Peças usadas pelo site do cliente e pela tela da equipe
-import './acentos.js?v=c746b45cb5'
+import './acentos.js?v=c326e2e38b'
 
 const escapar = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 class Html { constructor(s) { this.s = s } toString() { return this.s } }

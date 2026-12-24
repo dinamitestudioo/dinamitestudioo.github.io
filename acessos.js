@@ -1,5 +1,5 @@
 // Tela "Acessos" do painel: segundo código do dono e PIN de cada pessoa da equipe
-import { api, avisar, hora, html } from './comum.js?v=c746b45cb5'
+import { api, avisar, hora, html } from './comum.js?v=c326e2e38b'
 
 const fim = (botao) => html`<p class="erro" role="alert"></p><button class="botao">${botao}</button>`
 const campoSenha = html`<label>Sua senha do painel<input name="senha" type="password" autocomplete="current-password" required></label>`
