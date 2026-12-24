@@ -35,7 +35,7 @@ main { flex: 1; width: 100%; padding: 28px var(--lado) 56px }
 main:focus { outline: 0 }
 .pular { position: absolute; left: -999px }
 .pular:focus { left: 8px; top: 8px; z-index: 9; background: #fff; color: #000; padding: 8px 12px }
-.faixa-teste { position: relative; z-index: 1; background: var(--amarelo); color: #1b1500; font-weight: 600; text-align: center; font-size: .875rem; padding: 6px 16px }
+.faixa-teste { position: relative; z-index: 1; background: var(--amarelo); color: #1b1500; font-weight: 600; text-align: center; font-size: .9375rem; padding: 6px 16px }
 .topo { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px var(--lado) }
 /* No site do cliente o menu acompanha a rolagem. Em cima do carrossel, fica só o sombreado. */
 html:has(.fixo) { scroll-padding-top: calc(var(--topo) + 20px) }
@@ -50,9 +50,11 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .marca img { width: 112px; height: auto }
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 22px var(--lado); background: var(--base); color: var(--apoio); font-size: .9375rem }
 .rodape { align-items: center; column-gap: 12px }
+.junto { white-space: nowrap }
 .instagram { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--texto) }
 .instagram:hover { color: var(--amarelo) }
-.credito { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: .8125rem }
+.instagram { order: 1 }
+.credito { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: .8125rem }
 .credito a { padding: 6px 0 }
 .credito img { display: block; width: 96px; height: auto }
 .nota { color: var(--apoio); font-size: .9375rem; max-width: 62ch }
@@ -112,95 +114,111 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .fechar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: square }
 .titulo { font-size: 1.7rem; margin: 36px 0 20px }
 .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px 24px; margin-bottom: 20px }
+.grade li { display: flex; flex-direction: column }
+.grade .ficha { margin-top: auto }
 .grade a { display: block; text-decoration: none }
 .grade .cartaz img { transition: transform .25s ease-out }
 .grade a:hover .cartaz img { transform: scale(1.04) }
 .grade a:hover h3 { text-decoration: underline; text-underline-offset: 3px }
 .grade h3 { margin: 12px 0 6px; font-size: 1.0625rem }
-.grade .ficha { font-size: .875rem }
-.ficha { display: flex; align-items: center; gap: 8px; color: var(--apoio) }
-.idade { flex: none; display: grid; place-items: center; width: 24px; height: 24px; font-weight: 700; font-size: .8125rem; color: #fff; background: #0b7d35 }
+.grade .ficha { font-size: .9375rem }
+.ficha { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--apoio) }
+.idade { flex: none; display: grid; place-items: center; width: 26px; height: 26px; font-weight: 700; font-size: .9375rem; color: #fff; background: #0b7d35 }
 .idade-10 { background: #1268b3 } .idade-12 { background: #f5c400; color: #000 } .idade-14 { background: #f07800; color: #000 } .idade-16 { background: #c8101a } .idade-18 { background: #000 }
 .pagina-filme .voltar { display: inline-block; margin-bottom: 14px }
-.filme { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 52px; align-items: start }
+.filme { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 52px; align-items: start }
+.capa { grid-row: span 2 }
 .filme h1 { font-size: clamp(1.65rem, 4.2vw, 3.1rem) }
 .filme .ficha { margin: 14px 0 30px }
-.filme h2 { font-size: 1.125rem; margin-bottom: 12px }
+.filme h2 { font-size: 1.1875rem; margin-bottom: 12px }
 .dias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 30px }
 .dias button { width: 78px; padding: 9px 0; background: var(--base); border: 1px solid var(--linha); display: grid }
 .dias button:hover { border-color: var(--borda) }
-.dias span { font-size: .875rem; color: var(--apoio) }
+.dias span { font-size: .9375rem; color: var(--apoio) }
 .dias b { font-size: 1.0625rem; font-variant-numeric: tabular-nums }
 .dias [aria-pressed=true], .alternar [aria-pressed=true], .fichas [aria-pressed=true] { background: #fff; border-color: #fff; color: #111 }
 .dias [aria-pressed=true] span, .alternar [aria-pressed=true] span { color: #6b4048 }
 .horarios { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px }
 .horarios > * { display: grid; min-width: 124px; padding: 11px 18px; background: var(--vermelho); color: #fff; text-decoration: none }
 .horarios > a:hover { background: #f02a34 }
-.horarios b { font-size: 1.375rem; line-height: 1.2; font-family: Titulos, Barlow, sans-serif; font-variant-numeric: tabular-nums }
+.horarios b { font-size: 1.4375rem; line-height: 1.2; font-family: Titulos, Barlow, sans-serif; font-variant-numeric: tabular-nums }
 .horarios > * > span { font-size: .9375rem }
 .horarios .esgotada { background: var(--alto); color: var(--apoio) }
 
 /* passos */
-.passo-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-bottom: 26px }
+.passo-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 22px; margin-bottom: 24px }
 .passo-topo h1 { flex-basis: 100% }
 .passo-topo > p { color: var(--apoio) }
 .voltar { padding: 10px 0; font-weight: 600; text-underline-offset: 4px }
 .passo-topo:has(h1) .voltar { margin-right: 100% }
-.passos { display: flex; gap: 18px; color: var(--apoio); font-size: .9375rem }
-.passos [aria-current] { color: var(--texto); font-weight: 700; box-shadow: 0 3px 0 var(--vermelho) }
-.tempo { margin-left: auto; font-size: .9375rem }
+.passos { flex-basis: 100%; display: flex; gap: 28px; color: var(--apoio); font-size: .9375rem }
+.passos li { display: flex; align-items: center; gap: 8px }
+.passos b { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--borda); font-weight: 600 }
+.passos [aria-current] { color: var(--texto); font-weight: 700 }
+.passos [aria-current] b { background: var(--vermelho); border-color: var(--vermelho); color: #fff }
+.tempo { font-size: .9375rem }
 .tempo b { color: var(--amarelo); font-variant-numeric: tabular-nums }
 .tempo.acabando, .tempo.acabando b { color: var(--alerta) }
 .barra { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 30px calc(var(--lado) * -1) 0; padding: 12px var(--lado) calc(12px + env(safe-area-inset-bottom)); background: var(--base); border-top: 1px solid var(--linha) }
 main:has(.barra) { padding-bottom: 0 }
 .barra div { display: grid; min-width: 0 }
 .barra b { font-size: 1.1875rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
-.barra span { color: var(--apoio); font-size: .875rem }
+.barra span { color: var(--apoio); font-size: .9375rem }
 
 /* sala */
-.sala-rolagem { overflow-x: auto; margin: 0 calc(var(--lado) * -1); padding: 6px 20px 14px }
+.area-sala { position: relative; isolation: isolate; margin: 0 calc(var(--lado) * -1) }
+.area-sala::before, .area-sala::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 2; width: 44px; pointer-events: none; opacity: 0; transition: opacity .2s }
+.area-sala::before { left: 30px; background: linear-gradient(90deg, var(--fundo), #24030600) }
+.area-sala::after { right: 0; background: linear-gradient(-90deg, var(--fundo), #24030600) }
+.mais-antes::before, .mais-depois::after { opacity: 1 }
+.arraste { display: none; position: relative; z-index: 3; padding: 0 20px 10px; text-align: center; color: var(--apoio); font-size: .9375rem }
+.rola .arraste { display: block }
+.sala-rolagem { container-type: inline-size; overflow-x: auto; padding: 6px 20px 14px }
 .sala { width: max-content; margin: 0 auto; display: grid; gap: 6px }
 .fila { display: flex; gap: 6px; align-items: center }
-.fila[data-fila=C] { margin-bottom: 18px }
+.fila[data-fila=C] { margin-top: 18px }
 .fila > i { width: 32px }
-.letra { width: 24px; text-align: center; color: var(--apoio); font-size: .875rem }
+.letra { width: 24px; text-align: center; color: var(--apoio); font-size: .9375rem }
 .letra:first-child { position: sticky; left: -20px; z-index: 1; align-self: stretch; display: grid; place-items: center; width: 30px; background: var(--fundo) }
-.lugar { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; background: #7a3440; color: #fff; font-size: .75rem; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums }
+.lugar { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; background: #7a3440; color: #fff; font-size: .8125rem; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums }
 .lugar.t-C, .lugar.t-M, .lugar.t-A, .lugar.t-O { background: #1b66ab }
 button.lugar:hover { box-shadow: 0 0 0 2px #fff }
 .lugar.ocupado, button.lugar.ocupado:hover { background: none; color: #b07d87; box-shadow: inset 0 0 0 1px #5f1c28; cursor: not-allowed }
 .lugar.marcado, button.lugar.marcado:hover { background: #fff; color: #a00d18; box-shadow: 0 0 0 2px #fff }
-.telao { margin: 24px 54px 0; height: 40px; border-top: 4px solid #fff; text-align: center; color: var(--apoio); font-size: .875rem; padding-top: 8px }
-.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-top: 18px; font-size: .875rem; color: var(--apoio) }
+.telao { position: relative; z-index: 3; margin: 0 54px 14px; border-top: 4px solid #fff; text-align: center; color: var(--texto); font-weight: 600; font-size: .9375rem; padding-top: 6px }
+.telao span { position: sticky; left: calc(50cqw + 4px); right: calc(50cqw + 4px) }
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-bottom: 20px; font-size: .9375rem; color: var(--apoio) }
 .legenda li { display: flex; align-items: center; gap: 8px }
 .legenda .lugar { width: 22px; height: 22px }
 
 /* compra */
 .compra { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start }
 .compra section > .nota { margin-top: 12px }
+.resumo summary { display: none }
 .resumo { position: sticky; top: calc(var(--topo) + 20px); padding: 22px; background: var(--base) }
 .resumo h2 { font-size: 1.1875rem }
 .resumo p { color: var(--apoio); margin: 8px 0 14px }
 .resumo dl div, .pago { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0 }
 .resumo dd { font-variant-numeric: tabular-nums }
-.resumo .soma { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--linha); font-weight: 700; font-size: 1.125rem }
+.resumo .soma { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--linha); font-weight: 700; font-size: 1.1875rem }
 .tipos { margin-top: 18px }
 .tipos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 0; border-bottom: 1px solid var(--linha) }
 .alternar, .fichas { display: flex; flex-wrap: wrap; gap: 8px }
 .alternar button, .fichas button { min-height: 44px; padding: 0 16px; background: var(--base); border: 1px solid var(--linha); font-weight: 600 }
 .alternar span { color: var(--apoio); font-weight: 400; margin-left: 4px }
 .secao { margin: 32px 0 4px; font-size: 1.1875rem }
-.cardapio li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 0; border-bottom: 1px solid var(--linha) }
-.cardapio li > div:first-child { flex: 1 1 150px; display: grid }
+.cardapio li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 18px; padding: 12px 0; border-bottom: 1px solid var(--linha) }
+.cardapio li > div:first-child { display: grid }
+.cardapio li > :last-child { grid-column-end: -1 }
 .cardapio li > div:first-child span { color: var(--apoio); font-size: .9375rem }
-.cardapio .botao-fino { min-width: 104px }
+.cardapio .botao-fino { width: 132px }
 .preco { font-variant-numeric: tabular-nums }
-.opcoes { flex-basis: 100%; display: grid; gap: 16px; padding: 6px 0 12px }
+.cardapio .opcoes { grid-column: 1 / -1; display: grid; gap: 16px; padding: 16px 0 12px }
 .opcoes p { margin-bottom: 8px; font-weight: 600 }
 .opcoes .falta p { color: var(--alerta) }
 .opcoes .botao { justify-self: start }
 .qtd { display: flex; align-items: center; gap: 4px }
-.qtd button { width: 44px; height: 44px; border: 1px solid var(--borda); font-size: 1.25rem }
+.qtd button { width: 44px; height: 44px; border: 1px solid var(--borda); font-size: 1.1875rem }
 .qtd output { min-width: 30px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums }
 form { max-width: 460px; margin-top: 20px }
 form > label { display: block; margin: 16px 0 6px; font-weight: 600 }
@@ -234,7 +252,10 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 #pagar .erro:empty { display: none }
 #pagar input[readonly] { color: var(--apoio) }
 .dados-cartao[hidden] { display: none }
-.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+#pagar { max-width: none }
+.campos-pagar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; align-items: start }
+.campos-pagar > div:not(.dados-cartao), .dados-cartao > div:first-child, .dados-cartao > div:last-child { grid-column: span 2 }
+.dados-cartao { display: contents }
 .seguro { height: 50px; padding: 0 14px; overflow: hidden; background: var(--base); border: 1px solid var(--borda) }
 .seguro:focus-within { border-color: #fff }
 .seguro iframe { color-scheme: light; display: block; width: 100%; height: 48px }
@@ -250,13 +271,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .ingresso { position: relative; margin: 10px 0; padding: 26px 24px; background: #fff; color: #240306; text-align: left }
 .ingresso img { display: block; margin: 0 auto; width: 240px; height: 240px }
 .selo { margin: -8px 0 12px; padding: 6px; background: #240306; color: var(--amarelo); text-align: center; font-weight: 700; font-size: .9375rem }
-.codigo { text-align: center; font-weight: 700; font-size: 1.125rem; letter-spacing: .05em; font-variant-numeric: tabular-nums }
+.codigo { text-align: center; font-weight: 700; font-size: 1.1875rem; letter-spacing: .05em; font-variant-numeric: tabular-nums }
 .picote { position: relative; margin: 22px -24px; border-top: 3px dashed #c3c3cb }
 .picote::before, .picote::after { content: ''; position: absolute; top: -15px; width: 28px; height: 28px; background: var(--fundo) }
 .picote::before { left: -14px } .picote::after { right: -14px }
 .ingresso h2 { font-size: 1.4375rem }
 .ingresso h3 { margin-top: 18px; font-size: 1.0625rem }
-.quando { margin: 8px 0 12px } .quando b { font-size: 1.25rem }
+.quando { margin: 8px 0 12px } .quando b { font-size: 1.1875rem }
 .ingresso li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #dfdfe4 }
 .ingresso li b { min-width: 38px }
 .ingresso em { margin-left: auto; font-style: normal; font-weight: 700; color: #0b6b2e; white-space: nowrap }
@@ -279,11 +300,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .situacao h1 { font-size: 1.6rem }
 .situacao.ruim { background: #c8101a } .situacao.atencao { background: var(--amarelo); color: #1b1500 }
 .conferencia { display: grid; gap: 14px }
+.conferencia > h2 { margin-top: 22px }
 .conferencia li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linha) }
 .conferencia label { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 32px }
 .conferencia input { width: 24px; height: 24px; accent-color: var(--vermelho) }
 .conferencia em { margin-left: auto; font-style: normal; color: var(--verde); font-weight: 700 }
-.conferencia small { display: block; font-size: .875rem; color: var(--amarelo) }
+.conferencia small { display: block; font-size: .9375rem; color: var(--amarelo) }
 .conferencia form { max-width: none; margin: 0 }
 .conferencia .botao { width: 100% }
 
@@ -292,7 +314,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 /* painel do dono */
 .painel h1 { font-size: clamp(1.6rem, 3.4vw, 2.1rem) }
 .painel main h2 { font-size: 1.1875rem; margin: 34px 0 10px }
-.painel small { display: block; color: var(--apoio); font-size: .875rem }
+.painel small { display: block; color: var(--apoio); font-size: .9375rem }
 .painel input:not([type=checkbox]) { min-height: 44px; padding: 0 12px; border: 1px solid var(--borda); background: var(--base) }
 .painel .topo nav { gap: 24px }
 .painel .topo [hidden] { display: none }
@@ -315,9 +337,11 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .vazio { padding: 48px 0; color: var(--apoio) }
 .rolar { overflow-x: auto }
 .rolar table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
-.rolar th { text-align: left; font-weight: 600; font-size: .875rem; color: var(--apoio); white-space: nowrap }
+.rolar th { text-align: left; font-weight: 600; font-size: .9375rem; color: var(--apoio); white-space: nowrap }
 .rolar th, .rolar td { padding: 11px 20px 11px 0; border-bottom: 1px solid var(--linha); vertical-align: top }
-.rolar td:first-child { white-space: nowrap }
+.rolar td:first-child:not(.chave) { white-space: nowrap }
+.rolar .numero { text-align: right }
+.rolar :is(th, td):last-child { padding-right: 0 }
 .sessoes a { display: grid; grid-template-columns: 64px minmax(0, 1fr) 200px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linha); text-decoration: none }
 .sessoes a:hover { background: var(--base) }
 .sessoes b { font-size: 1.1875rem; font-variant-numeric: tabular-nums }
@@ -328,7 +352,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .contagem { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 12px 0 18px }
 .contagem button { margin-left: 12px }
 .mapa { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start }
-.mapa .sala-rolagem { margin: 0 }
+.mapa .area-sala { margin: 0 }
 .painel #lado { padding: 20px; background: var(--base); overflow-wrap: anywhere }
 .painel #lado h2 { margin-top: 0 }
 #lado form, #cancelar { display: grid; gap: 10px }
@@ -340,7 +364,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .lugar.e-reservado { background: var(--amarelo); color: #1b1500 }
 .lugar.e-bloqueado { background: repeating-linear-gradient(45deg, #380810 0 4px, #9a6b74 4px 7px); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 .painel button.lugar.marcado, .painel button.lugar.marcado:hover { outline: 3px solid #fff; outline-offset: 1px }
-.painel button.lugar.e-livre.marcado { background: #fff }
+.painel button.lugar.marcado { color: #fff }
+.painel button.lugar.e-livre.marcado { background: #fff; color: #a00d18 }
 .painel .voltar { display: inline-block; margin-bottom: 12px }
 .com-botao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
 .painel form.editar { max-width: 460px } .painel form.largo { max-width: 860px }
@@ -368,19 +393,33 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .itens .soma { font-weight: 700 }
 
 @media (max-width: 960px) { .mapa, .colunas { grid-template-columns: minmax(0, 1fr) } .numeros { grid-template-columns: 1fr 1fr } }
-@media (max-width: 600px) { .painel .topo nav { gap: 16px; overflow-x: auto; max-width: 100% } .sessoes a { grid-template-columns: 56px minmax(0, 1fr) 84px } .painel .numeros dt + dd { font-size: 1.375rem } }
+@media (max-width: 600px) { .painel .topo nav { flex-wrap: wrap; gap: 0 18px }
+  .contagem button { margin: 6px 0 0 }
+  .rolar thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .rolar table, .rolar tbody { display: block }
+  .rolar tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 0; border-bottom: 1px solid var(--linha) }
+  .rolar td, .rolar .numero { display: block; padding: 0; border: 0; text-align: left; overflow-wrap: anywhere }
+  .rolar td::before { content: attr(data-coluna); display: block; color: var(--apoio); font-size: .9375rem }
+  .rolar .chave, .rolar .larga { grid-column: 1 / -1 }
+  .rolar .chave { order: -1; font-weight: 600 } .rolar .chave small { font-weight: 400 } .rolar .chave::before { display: none }
+  .sessoes a { grid-template-columns: 56px minmax(0, 1fr) 84px } .painel .numeros dt + dd { font-size: 1.4375rem } }
 
 @media (max-width: 960px) { .grade { grid-template-columns: repeat(3, 1fr) } }
 @media (max-width: 800px) {
-  .compra { grid-template-columns: 1fr; gap: 32px }
-  .resumo { position: static }
-  .filme { grid-template-columns: 220px minmax(0, 1fr); gap: 28px }
+  .compra { grid-template-columns: minmax(0, 1fr); gap: 24px }
+  .resumo { position: static; order: -1; padding: 0 18px }
+  .resumo summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none }
+  .resumo summary::-webkit-details-marker { display: none }
+  .resumo summary::after { content: 'Ver'; text-decoration: underline; text-underline-offset: 4px }
+  .resumo [open] summary::after { content: 'Fechar' }
+  .resumo [open] { padding-bottom: 16px } .resumo [open] summary { margin-bottom: 8px }
+  .filme { grid-template-columns: 220px minmax(0, 1fr); column-gap: 28px }
 }
 @media (max-width: 600px) {
   main { padding-top: 14px }
   :root { --topo: 80px }
   .marca img { width: 88px }
-  .topo nav { gap: 16px } .topo nav a, .topo nav button { font-size: .8125rem }
+  .topo nav { gap: 16px } .topo nav a, .topo nav button { font-size: clamp(.75rem, 3.7vw, .9375rem) }
   .topo nav a[href="/#em-breve"] { display: none }
   .pagina-filme { margin-top: -14px }
   .carrossel { margin-top: calc(-14px - var(--topo)) }
@@ -392,10 +431,23 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
   .indicador i { width: 28px }
   .titulo { font-size: 1.4375rem; margin: 26px 0 16px }
   .grade { grid-template-columns: repeat(2, 1fr); gap: 26px 16px }
-  .filme { grid-template-columns: 1fr; gap: 20px }
-  .capa { width: 170px }
-  .filme .ficha { margin: 10px 0 24px }
-  .tempo { margin-left: 0 }
+  .filme { grid-template-columns: 130px minmax(0, 1fr); gap: 24px 18px }
+  .filme h1 { font-size: 1.4375rem }
+  .capa { grid-row: auto } .escolha { grid-column: 1 / -1 } .nome { align-self: center }
+  .filme .ficha { margin: 10px 0 0 }
+  .passos { gap: 16px }
+  .legenda { gap: 6px 14px }
+  .credito { flex-basis: 100%; order: 2 }
+  .campos-pagar { grid-template-columns: 1fr 1fr }
+  .cardapio li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px }
+  .cardapio .preco { grid-area: 2 / 1; color: var(--texto) }
+  .cardapio .preco + .botao-fino { grid-area: 1 / 2 / span 2 }
+}
+@media (max-width: 360px) {
+  .marca img { width: 74px } .topo { column-gap: 12px } .topo nav { gap: 12px } .topo nav a { white-space: nowrap }
+  .passos b { display: none } .passos [aria-current] { box-shadow: 0 3px 0 var(--vermelho) }
+  .filme { grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px } .filme h1 { font-size: 1.1875rem }
+  .ver-trailer span { padding: 0 10px 0 6px }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 @media print {

@@ -1,5 +1,5 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=398ab6ef53'
-import * as editar from './editar.js?v=398ab6ef53'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=8dc2b7e635'
+import * as editar from './editar.js?v=8dc2b7e635'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -18,7 +18,9 @@ let marcados = []    // lugares livres ou bloqueados escolhidos no mapa
 let visita = 0       // descarta respostas de telas que já foram trocadas
 
 const mostrar = (c, titulo) => { tela.innerHTML = c; document.title = `${titulo} | Painel Cinemec` }
-const tabela = (nome, colunas, linhas) => html`<div class="rolar" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${colunas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${linhas.map((l) => html`<tr>${l.map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table></div>`
+// No celular cada linha vira um bloco: o título em cima e o resto com o nome da coluna (data-coluna)
+const TIPO_COLUNA = { Filme: 'chave', Cliente: 'chave', Produto: 'chave', Detalhe: 'larga', ...Object.fromEntries(['Ingressos', 'Inteiras', 'Meias', 'Valor', 'Valor dos ingressos', 'Snacks', 'Total', 'Quantidade'].map((c) => [c, 'numero'])) }
+const tabela = (nome, colunas, linhas) => html`<div class="rolar" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${colunas.map((c) => html`<th scope="col" class="${TIPO_COLUNA[c]}">${c}</th>`)}</tr></thead><tbody>${linhas.map((l) => html`<tr>${l.map((c, i) => html`<td class="${TIPO_COLUNA[colunas[i]]}" data-coluna="${colunas[i]}">${c}</td>`)}</tr>`)}</tbody></table></div>`
 
 function telaSenha(erro = '') {
   menu.hidden = true
@@ -63,7 +65,7 @@ async function telaSessoes(minha, antigas) {
   const dias = Map.groupBy(lista, (s) => s.data)
   mostrar(html`<div class="com-botao"><h1>Sessões</h1><a class="botao" href="#nova-sessao">Criar sessões</a></div>
     <div class="alternar filtro" role="group" aria-label="Quais sessões"><a href="#sessoes" ${!antigas && html`aria-current="true"`}>Próximas</a><a href="#sessoes/antigas" ${antigas && html`aria-current="true"`}>Já começaram</a></div>
-    ${lista.length ? [...dias.values()].map((d) => html`<h2>${diaLongo(d[0].inicio)}</h2><ul class="sessoes">${d.map((s) => html`<li><a href="#sessao/${s.id}"><b>${s.hora}</b><span>${s.filme}<small>${audio(s.audio)}${s.bloqueados > 0 && `. ${contar(s.bloqueados, 'lugar bloqueado', 'lugares bloqueados')}`}</small></span>
+    ${lista.length ? [...dias.values()].map((d) => html`<h2>${diaLongo(d[0].inicio)}</h2><ul class="sessoes">${d.map((s) => html`<li><a href="#sessao/${s.id}"><b>${s.hora}</b><span>${nome(s.filme)}<small>${audio(s.audio)}${s.bloqueados > 0 && `. ${contar(s.bloqueados, 'lugar bloqueado', 'lugares bloqueados')}`}</small></span>
       <span class="cheio"><strong>${s.vendidos} de ${s.total}</strong><meter min="0" max="${s.total}" value="${s.vendidos}" aria-label="Lugares vendidos"></meter></span></a></li>`)}</ul>`)
       : html`<p class="vazio">Nenhuma sessão aqui.</p>`}`, 'Sessões')
 }
@@ -79,19 +81,18 @@ async function telaSessao(minha, id) {
     <h1>${d.filme}</h1><p class="nota">${diaLongo(d.sessao.inicio)}, ${d.sessao.hora}, ${audio(d.sessao.audio)}</p>
     <p class="contagem"><b>${quantos('vendido') + entraram}</b> vendidos, <b>${entraram}</b> já entraram, <b>${quantos('reservado')}</b> comprando agora, <b>${quantos('bloqueado')}</b> bloqueados <button class="botao-fino" data-acao="atualizar">Atualizar</button></p>
     <div class="mapa"><div>
-      <div class="sala-rolagem" tabindex="-1"><div class="sala" role="group" aria-label="Mapa da sala. Use as setas para andar entre os lugares.">
-        ${d.sala.map(({ fila, lugares }) => html`<div class="fila" data-fila="${fila}"><span class="letra" aria-hidden="true">${fila}</span>${lugares.map((l) => {
+      <ul class="legenda"><li><i class="lugar"></i>Livre</li><li><i class="lugar e-vendido"></i>Vendido</li><li><i class="lugar e-entrou"></i>Já entrou</li><li><i class="lugar e-reservado"></i>Comprando agora</li><li><i class="lugar e-bloqueado"></i>Bloqueado</li></ul>
+      <div class="area-sala"><p class="arraste">Arraste para os lados para ver todos os lugares</p><div class="sala-rolagem" tabindex="-1"><div class="sala" role="group" aria-label="Mapa da sala, com a tela na frente da fila A. Use as setas para andar entre os lugares.">
+        <div class="telao"><span>Tela</span></div>
+        ${d.sala.toReversed().map(({ fila, lugares }) => html`<div class="fila" data-fila="${fila}"><span class="letra" aria-hidden="true">${fila}</span>${lugares.map((l) => {
           if (!l) return html`<i></i>`
           const o = mapa.em.get(l.id)
           const estado = o?.estado ?? 'livre'
           return html`<button class="lugar e-${estado}" data-acao="lugar" data-valor="${l.id}" tabindex="-1" aria-label="Fila ${fila}, lugar ${l.numero}, ${ESTADO[estado]}${o?.nome && `, ${o.nome}`}">${l.numero}</button>`
-        })}<span class="letra" aria-hidden="true">${fila}</span></div>`)}
-        <div class="telao"><span>Tela</span></div></div></div>
-      <ul class="legenda"><li><i class="lugar"></i>Livre</li><li><i class="lugar e-vendido"></i>Vendido</li><li><i class="lugar e-entrou"></i>Já entrou</li><li><i class="lugar e-reservado"></i>Comprando agora</li><li><i class="lugar e-bloqueado"></i>Bloqueado</li></ul>
+        })}<span class="letra" aria-hidden="true">${fila}</span></div>`)}</div></div></div>
     </div><aside id="lado" aria-live="polite"></aside></div>
     ${!d.sessao.passou && editar.mudarSessao(catalogo, d.sessao)}`, d.filme)
-  const area = tela.querySelector('.sala-rolagem')
-  area.scrollLeft = (area.scrollWidth - area.clientWidth) * 0.4
+  ligarSala(tela)
   tela.querySelector('.lugar[data-valor="J7"], button.lugar').tabIndex = 0
   pintarMarcados()
 }

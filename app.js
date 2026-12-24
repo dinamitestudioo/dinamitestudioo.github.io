@@ -1,8 +1,8 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=398ab6ef53'
-import { cartaz, fundo } from './cartazes.js?v=398ab6ef53'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=398ab6ef53'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=398ab6ef53'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=398ab6ef53'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=8dc2b7e635'
+import { cartaz, fundo } from './cartazes.js?v=8dc2b7e635'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=8dc2b7e635'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=8dc2b7e635'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=8dc2b7e635'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }
@@ -115,7 +115,7 @@ function telaInicio() {
   const emCartaz = todos.filter((f) => primeira[f.id])
   const emBreve = todos.filter((f) => !primeira[f.id])
   const destaques = emCartaz.filter((f) => f.banner)
-  const grade = (filmes) => html`<ul class="grade">${filmes.map((f) => html`<li><a href="/filme/${f.id}">${cartaz(f)}<h3>${f.titulo}</h3></a>${ficha(f)}</li>`)}</ul>`
+  const grade = (filmes) => html`<ul class="grade">${filmes.map((f) => html`<li><a href="/filme/${f.id}">${cartaz(f)}<h3>${nome(f.titulo)}</h3></a>${ficha(f)}</li>`)}</ul>`
   mostrar(html`
     <h1 class="oculto">Filmes no Cinemec</h1>
     ${destaques.length > 0 && carrossel(destaques, ficha)}
@@ -134,9 +134,9 @@ function telaFilme(id) {
   if (!dias.includes(dia)) dia = dias[0]
   mostrar(html`<section class="pagina-filme">${fundo(f)}
     <a class="voltar" href="/">Todos os filmes</a>
-    <div class="filme"><div class="capa">${cartaz(f)}${botaoTrailer(f)}</div><div>
-      <h1>${f.titulo}</h1>${ficha(f)}
-      ${dias.length ? html`
+    <div class="filme"><div class="capa">${cartaz(f)}${botaoTrailer(f)}</div>
+      <div class="nome"><h1>${nome(f.titulo)}</h1>${ficha(f)}</div>
+      <div class="escolha">${dias.length ? html`
         <h2>Dia</h2>
         <div class="dias" role="group" aria-label="Dia">${dias.map((d) => html`<button data-acao="dia" data-valor="${d}" data-foco="dia-${d}" aria-pressed="${d === dia}"><span>${diaCurto(d)[0]}</span><b>${diaCurto(d)[1]}</b></button>`)}</div>
         <h2>Horário</h2>
@@ -221,23 +221,22 @@ async function telaLugares(id, minha) {
       <h1>Escolha seus lugares</h1>
       <p>${filme.titulo}. ${diaLongo(sessao.inicio)}, ${sessao.hora}, ${audio(sessao.audio)}.</p>
     </div>
-    <div class="sala-rolagem" tabindex="-1">
-      <div class="sala" role="group" aria-label="Mapa da sala. Use as setas para andar entre os lugares.">
-        ${sala.map(({ fila, lugares }) => html`<div class="fila" data-fila="${fila}"><span class="letra" aria-hidden="true">${fila}</span>
-          ${lugares.map((l) => l ? html`<button class="lugar t-${l.tipo}" data-acao="lugar" data-valor="${l.id}" tabindex="-1"
-            aria-label="Fila ${fila}, lugar ${l.numero}${ESPECIAL[l.tipo] ? `, ${ESPECIAL[l.tipo]}` : ''}"><span>${l.tipo === 'N' ? l.numero : l.tipo}</span></button>` : html`<i></i>`)}
-          <span class="letra" aria-hidden="true">${fila}</span></div>`)}
-        <div class="telao"><span>Tela</span></div>
-      </div>
-    </div>
     <ul class="legenda">
       <li><i class="lugar"></i>Livre</li><li><i class="lugar marcado"></i>Seu lugar</li><li><i class="lugar ocupado"></i>Ocupado</li>
       <li><i class="lugar t-C">C</i>Cadeirante</li><li><i class="lugar t-M">M</i>Mobilidade reduzida</li><li><i class="lugar t-A">A</i>Acompanhante</li><li><i class="lugar t-O">O</i>Obeso</li>
     </ul>
+    <div class="area-sala"><p class="arraste">Arraste para os lados para ver todos os lugares</p><div class="sala-rolagem" tabindex="-1">
+      <div class="sala" role="group" aria-label="Mapa da sala, com a tela na frente da fila A. Use as setas para andar entre os lugares.">
+        <div class="telao"><span>Tela</span></div>
+        ${sala.toReversed().map(({ fila, lugares }) => html`<div class="fila" data-fila="${fila}"><span class="letra" aria-hidden="true">${fila}</span>
+          ${lugares.map((l) => l ? html`<button class="lugar t-${l.tipo}" data-acao="lugar" data-valor="${l.id}" tabindex="-1"
+            aria-label="Fila ${fila}, lugar ${l.numero}${ESPECIAL[l.tipo] ? `, ${ESPECIAL[l.tipo]}` : ''}"><span>${l.tipo === 'N' ? l.numero : l.tipo}</span></button>` : html`<i></i>`)}
+          <span class="letra" aria-hidden="true">${fila}</span></div>`)}
+      </div>
+    </div></div>
     <div class="barra"><div id="barra-lugares" aria-live="polite"></div><button class="botao" data-acao="reservar">Continuar</button></div>`, 'Lugares')
   pintarLugares()
-  const area = tela.querySelector('.sala-rolagem')
-  area.scrollLeft = (area.scrollWidth - area.clientWidth) * 0.4
+  ligarSala(tela)
   const inicial = tela.querySelector('.lugar.marcado') ?? tela.querySelector('.lugar[data-valor="J7"]') ?? tela.querySelector('button.lugar')
   inicial.tabIndex = 0
 }
@@ -278,6 +277,12 @@ tela.addEventListener('keydown', (e) => {
 // ---------- compra ----------
 const ETAPAS = { ingressos: 'Ingressos', snacks: 'Snacks', pagamento: 'Pagamento' }
 
+// No celular o resumo fica recolhido no topo; no computador, sempre aberto ao lado
+const telaLarga = matchMedia('(min-width: 801px)')
+let resumoAberto = false
+telaLarga.addEventListener('change', () => { const d = tela.querySelector('.resumo details'); if (d) d.open = telaLarga.matches || resumoAberto })
+tela.addEventListener('toggle', (e) => { if (!telaLarga.matches && e.target.matches('.resumo details')) resumoAberto = e.target.open }, true)
+
 function telaCompra(etapa) {
   if (!compra) return ir('/', true)
   if (!conta) return ir('/entrar', true)
@@ -291,20 +296,20 @@ function telaCompra(etapa) {
   mostrar(html`
     <div class="passo-topo">
       <a class="voltar" href="${anterior}">Voltar</a>
-      <ol class="passos">${Object.entries(ETAPAS).map(([k, n]) => html`<li ${k === etapa ? html`aria-current="step"` : ''}>${n}</li>`)}</ol>
       <p class="tempo">Lugares guardados por <b id="tempo"></b></p>
+      <ol class="passos">${Object.entries(ETAPAS).map(([k, n], i) => html`<li ${k === etapa ? html`aria-current="step"` : ''}><b>${i + 1}</b>${n}</li>`)}</ol>
     </div>
     <div class="compra">
       <section>${corpo}</section>
-      <aside class="resumo" aria-label="Resumo da compra">
-        <h2>${compra.filme}</h2>
+      <aside class="resumo" aria-label="Resumo da compra"><details ${telaLarga.matches || resumoAberto ? 'open' : ''}><summary>Resumo da compra</summary>
+        <h2>${nome(compra.filme)}</h2>
         <p>${diaLongo(compra.inicio)}, ${hora(compra.inicio)}<br>${audio(compra.audio)}</p>
         <dl>
           ${compra.lugares.map((l) => html`<div><dt>${l}, ${TIPO[compra.tipos[l]].toLowerCase()}</dt><dd>${reais(base.cinema.precos[compra.tipos[l]])}</dd></div>`)}
           ${compra.snacks.map((i) => html`<div><dt>${i.qtd}x ${snack(i.id).nome}</dt><dd>${reais(snack(i.id).preco * i.qtd)}</dd></div>`)}
           <div class="soma"><dt>Total</dt><dd>${reais(total())}</dd></div>
         </dl>
-      </aside>
+      </details></aside>
     </div>
     <div class="barra"><div><b>${reais(total())}</b><span>${compra.lugares.length} ${compra.lugares.length === 1 ? 'ingresso' : 'ingressos'}${compra.snacks.length ? ' e snacks' : ''}</span></div>
       ${seguinte ? html`<a class="botao" href="${seguinte}">${rotulo}</a>` : html`<button class="botao" type="submit" form="pagar" id="finalizar">${rotuloPagar()}</button>`}</div>`, ETAPAS[etapa])
@@ -359,12 +364,12 @@ function etapaPagamento() {
     </fieldset>
     ${simulado() && html`<p class="nota">Pagamento simulado: os dados abaixo são de exemplo e nada é cobrado.</p>`}
     ${base.pagamento === 'teste' && html`<p class="nota">Modo de teste: use só os cartões de teste do Mercado Pago, nunca um cartão de verdade.</p>`}
-    <div id="dados-cartao" class="dados-cartao" ${cartao ? '' : 'hidden'}>
+    <div class="campos-pagar"><div id="dados-cartao" class="dados-cartao" ${cartao ? '' : 'hidden'}>
       ${seguro('cartao-numero', 'Número do cartão', '0000 0000 0000 0000')}
-      <div class="dupla">${seguro('cartao-validade', 'Validade', '12/30')}${seguro('cartao-codigo', 'Código (CVV)', '000')}</div>
+      ${seguro('cartao-validade', 'Validade', '12/30')}${seguro('cartao-codigo', 'Código (CVV)', '000')}
       <div><label for="titular">Nome como está no cartão</label><input id="titular" name="titular" autocomplete="cc-name" aria-describedby="erro-titular" ${exemplo('CLIENTE DE EXEMPLO')}><p class="erro" id="erro-titular"></p></div>
     </div>
-    <label for="cpf">CPF de quem paga</label><input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" aria-describedby="erro-cpf" ${exemplo('000.000.000-00')}><p class="erro" id="erro-cpf"></p>
+    <div><label for="cpf">CPF de quem paga</label><input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" aria-describedby="erro-cpf" ${exemplo('000.000.000-00')}><p class="erro" id="erro-cpf"></p></div></div>
     ${!simulado() && html`<p class="nota">O Mercado Pago processa o pagamento. O Cinemec não vê nem guarda os dados do seu cartão.</p>`}
     <p class="erro" id="erro-geral" role="alert"></p>
   </form>`

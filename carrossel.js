@@ -1,4 +1,4 @@
-import { html } from './comum.js?v=398ab6ef53'
+import { html, nome } from './comum.js?v=8dc2b7e635'
 
 const TROCA = 6000  // tempo de cada filme na tela
 const CANTO = 0.15  // parte de cada lado que troca de filme ao clicar
@@ -10,7 +10,7 @@ export const carrossel = (filmes, ficha) => html`<section class="carrossel" aria
   <div class="quadro">
     <div class="trilho">${filmes.map((f, i) => html`<article class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${filmes.length}">
       <img src="${f.banner}" alt="" data-foco-imagem="${f.foco ?? 50}">
-      <div class="slide-texto"><h2>${f.titulo}</h2>${ficha(f)}<a class="botao" href="/filme/${f.id}">Escolher dia e horário</a></div></article>`)}</div>
+      <div class="slide-texto"><h2>${nome(f.titulo)}</h2>${ficha(f)}<a class="botao" href="/filme/${f.id}">Escolher dia e horário</a></div></article>`)}</div>
     ${filmes.length > 1 && html`<button class="canto esquerdo" aria-label="Filme anterior"></button><button class="canto direito" aria-label="Próximo filme"></button>`}
   </div>
   ${filmes.length > 1 && html`<div class="indicador" aria-hidden="true">${filmes.map(() => html`<i></i>`)}</div>`}

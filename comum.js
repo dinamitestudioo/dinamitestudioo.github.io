@@ -1,5 +1,5 @@
 // Peças usadas pelo site do cliente e pela tela da equipe
-import './acentos.js?v=398ab6ef53'
+import './acentos.js?v=8dc2b7e635'
 
 const escapar = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 class Html { constructor(s) { this.s = s } toString() { return this.s } }
@@ -17,6 +17,23 @@ export const diaLongo = (t) => {
 export const audio = (a) => ({ DUB: 'Dublado', LEG: 'Legendado', NAC: 'Nacional' })[a] ?? a
 export const TIPO = { inteira: 'Inteira', meia: 'Meia' }
 export const ESPECIAL = { C: 'Espaço para cadeirante', M: 'Mobilidade reduzida', A: 'Acompanhante', O: 'Poltrona para obeso' }
+
+// Nome com hífen não quebra no meio da palavra ("Bem-Vindos")
+export const nome = (t) => t.split(/(\S+-\S+)/).map((p, i) => (i % 2 ? html`<span class="junto">${p}</span>` : p))
+
+// Mapa da sala: começa perto do meio e mostra, nas bordas, que há mais lugares para o lado
+export function ligarSala(raiz) {
+  const area = raiz.querySelector('.sala-rolagem'), mapa = area.parentElement
+  const pintar = () => {
+    const sobra = area.scrollWidth - area.clientWidth
+    mapa.classList.toggle('rola', sobra > 1)
+    mapa.classList.toggle('mais-antes', area.scrollLeft > 4)
+    mapa.classList.toggle('mais-depois', area.scrollLeft < sobra - 4)
+  }
+  area.scrollLeft = (area.scrollWidth - area.clientWidth) * 0.4
+  area.addEventListener('scroll', pintar, { passive: true })
+  new ResizeObserver(pintar).observe(area)
+}
 
 export async function api(caminho, dados) {
   let r
