@@ -1,4 +1,4 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=fbf9efc543'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=213b667627'
 
 const tela = document.getElementById('tela')
 let camera = null

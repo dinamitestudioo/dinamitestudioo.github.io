@@ -1,4 +1,4 @@
-import { html } from './comum.js?v=fbf9efc543'
+import { html } from './comum.js?v=213b667627'
 
 export const botaoTrailer = (f) => f.trailer && html`<button class="ver-trailer" data-acao="trailer" data-valor="${f.id}" data-foco="trailer" aria-label="Ver o trailer de ${f.titulo}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8Z"/></svg>Trailer</span></button>`
 

@@ -1,9 +1,9 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=fbf9efc543'
-import { privacidade } from './privacidade.js?v=fbf9efc543'
-import { cartaz, fundo } from './cartazes.js?v=fbf9efc543'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=fbf9efc543'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=fbf9efc543'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=fbf9efc543'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=213b667627'
+import { privacidade } from './privacidade.js?v=213b667627'
+import { cartaz, fundo } from './cartazes.js?v=213b667627'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=213b667627'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=213b667627'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=213b667627'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }
@@ -28,7 +28,9 @@ const itensDoCardapio = () => base.cardapio.flatMap((c) => c.itens)
 const snack = (id) => itensDoCardapio().find((i) => i.id === id)
 const subtotalIngressos = () => compra.lugares.reduce((s, l) => s + base.cinema.precos[compra.tipos[l]], 0)
 const subtotalSnacks = () => compra.snacks.reduce((s, i) => s + snack(i.id).preco * i.qtd, 0)
-const total = () => subtotalIngressos() + subtotalSnacks()
+const taxas = () => base.cinema.taxa * compra.lugares.length
+const total = () => subtotalIngressos() + subtotalSnacks() + taxas()
+const avisoTaxa = () => base.cinema.taxa > 0 && html` Taxa do site: ${reais(base.cinema.taxa)} por ingresso.`
 
 // Relê filmes e preços, e tira do pedido o snack que o dono mudou ou tirou do cardápio
 async function lerBase() {
@@ -146,7 +148,7 @@ function telaFilme(id) {
         <div class="horarios">${sessoes.filter((s) => s.data === dia).map((s) => s.livres
           ? html`<a href="/sessao/${s.id}"><b>${s.hora}</b><span>${audio(s.audio)}</span></a>`
           : html`<span class="esgotada"><b>${s.hora}</b><span>Esgotada</span></span>`)}</div>
-        <p class="nota">Inteira ${reais(base.cinema.precos.inteira)}, meia ${reais(base.cinema.precos.meia)}.</p>`
+        <p class="nota">Inteira ${reais(base.cinema.precos.inteira)}, meia ${reais(base.cinema.precos.meia)}.${avisoTaxa()}</p>`
       : html`<p class="nota">Ainda sem sessões abertas no Cinemec.</p>`}
     </div></div></section>`, f.titulo)
 }
@@ -256,7 +258,7 @@ function pintarLugares() {
   }
   const especiais = [...new Set(escolhidos.map((id) => mapa.sala.flatMap((f) => f.lugares).find((l) => l?.id === id).tipo))].filter((t) => ESPECIAL[t])
   document.getElementById('barra-lugares').innerHTML = escolhidos.length
-    ? html`<b>${escolhidos.join(', ')}</b><span>${especiais.length ? `Lugar reservado por lei: ${especiais.map((t) => ESPECIAL[t].toLowerCase()).join(', ')}` : `A partir de ${reais(base.cinema.precos.meia * escolhidos.length)}`}</span>`
+    ? html`<b>${escolhidos.join(', ')}</b><span>${especiais.length ? `Lugar reservado por lei: ${especiais.map((t) => ESPECIAL[t].toLowerCase()).join(', ')}` : `A partir de ${reais((base.cinema.precos.meia + base.cinema.taxa) * escolhidos.length)}${base.cinema.taxa ? ', com a taxa' : ''}`}</span>`
     : html`<b>Nenhum lugar</b><span>Até ${base.cinema.maxLugares} por compra</span>`
   tela.querySelector('[data-acao="reservar"]').disabled = !escolhidos.length || enviando
 }
@@ -310,6 +312,7 @@ function telaCompra(etapa) {
         <dl>
           ${compra.lugares.map((l) => html`<div><dt>${l}, ${TIPO[compra.tipos[l]].toLowerCase()}</dt><dd>${reais(base.cinema.precos[compra.tipos[l]])}</dd></div>`)}
           ${compra.snacks.map((i) => html`<div><dt>${i.qtd}x ${snack(i.id).nome}</dt><dd>${reais(snack(i.id).preco * i.qtd)}</dd></div>`)}
+          ${taxas() > 0 && html`<div><dt>Taxa do site, ${compra.lugares.length}x ${reais(base.cinema.taxa)}</dt><dd>${reais(taxas())}</dd></div>`}
           <div class="soma"><dt>Total</dt><dd>${reais(total())}</dd></div>
         </dl>
       </details></aside>
@@ -324,7 +327,7 @@ const repintarCompra = () => telaCompra(location.pathname.split('/')[2])
 const etapaIngressos = () => html`<h1>Tipo de ingresso</h1>
   <ul class="tipos">${compra.lugares.map((l) => html`<li><b>Lugar ${l}</b>
     <div class="alternar" role="group" aria-label="Ingresso do lugar ${l}">${Object.keys(base.cinema.precos).map((t) => html`<button data-acao="tipo" data-lugar="${l}" data-valor="${t}" data-foco="${l}-${t}" aria-pressed="${compra.tipos[l] === t}">${TIPO[t]} <span>${reais(base.cinema.precos[t])}</span></button>`)}</div></li>`)}</ul>
-  <p class="nota">Quem paga meia apresenta o documento que dá o direito na entrada.</p>`
+  <p class="nota">Quem paga meia apresenta o documento que dá o direito na entrada.${avisoTaxa()}</p>`
 
 const etapaSnacks = () => html`<h1>Quer algo da bomboniere?</h1>
   <p class="nota">${base.cinema.avisos.snacks} Retire no balcão com o mesmo QR Code do ingresso.</p>
@@ -360,6 +363,7 @@ function etapaPagamento() {
     <form id="pagar"><input type="hidden" name="metodo" value="pix"><button type="button" class="botao-fino" data-acao="outraForma">Usar outra forma de pagamento</button><p class="erro" id="erro-geral" role="alert"></p></form>`
   return html`<h1>Pagamento</h1>
   <p class="nota">Compra em nome de ${conta?.nome}, ${conta?.email}.</p>
+  <p>Total: <b>${reais(total())}</b>${taxas() > 0 && html`, já com ${reais(taxas())} de taxa do site`}.</p>
   <form id="pagar" novalidate autocomplete="on">
     <fieldset><legend>Forma de pagamento</legend>
       <label class="forma"><input type="radio" name="metodo" value="pix" ${cartao ? '' : 'checked'}><span>PIX</span></label>
@@ -476,7 +480,7 @@ function telaIngresso(p) {
       <p class="quando"><b>${hora(p.sessao.inicio)}</b> ${diaLongo(p.sessao.inicio)}<br>${audio(p.sessao.audio)}</p>
       <ul>${p.ingressos.map((i) => html`<li><b>${i.lugar}</b><span>${TIPO[i.tipo]}</span>${i.entrou && html`<em>Já entrou</em>`}</li>`)}</ul>
       ${retirar && html`<h3>Snacks</h3><ul>${p.snacks.map((s) => html`<li><b>${s.qtd}x</b><span>${s.nome}${s.escolhas.length ? ` (${s.escolhas.join(', ')})` : ''}</span>${s.entregue && html`<em>Entregue</em>`}</li>`)}</ul>`}
-      <p class="pago"><span>${p.nome}</span><b>${reais(p.total)}</b></p>
+      <p class="pago"><span>${p.nome}${p.taxa > 0 && html`<br>Inclui ${reais(p.taxa)} de taxa do site`}</span><b>${reais(p.total)}</b></p>
     </article>
     <div class="acoes"><button class="botao" data-acao="imprimir">Salvar ou imprimir</button><a class="botao-fino" href="/meus-ingressos">Meus ingressos</a></div>
     <p class="nota">O ingresso fica salvo na sua conta. Entre nela em qualquer aparelho para abrir de novo.</p>

@@ -340,7 +340,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0 }
 .filtro [type=search] { flex: 0 1 340px }
 .alternar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--base); border: 1px solid var(--linha); font-weight: 600; text-decoration: none }
 .painel .alternar [aria-pressed=true], .alternar a[aria-current] { background: #fff; color: #111; border-color: #fff }
-.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 32px; margin: 24px 0; padding: 20px 0; border-block: 1px solid var(--linha) }
+.numeros { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px 24px; margin: 24px 0; padding: 20px 0; border-block: 1px solid var(--linha) }
 .numeros dt { color: var(--apoio) }
 .numeros dd { color: var(--apoio); font-size: .9375rem }
 .numeros dt + dd { color: var(--texto); font-size: 1.75rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums }

@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=fbf9efc543'
-import * as acessos from './acessos.js?v=fbf9efc543'
-import * as editar from './editar.js?v=fbf9efc543'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=213b667627'
+import * as acessos from './acessos.js?v=213b667627'
+import * as editar from './editar.js?v=213b667627'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -60,12 +60,13 @@ async function telaVendas(minha) {
       <div><dt>Total vendido</dt><dd>${reais(v.total)}</dd><dd>${contar(v.pedidos, 'compra', 'compras')}</dd></div>
       <div><dt>Ingressos</dt><dd>${reais(v.valorIngressos)}</dd><dd>${v.ingressos - v.meias} inteiras, ${v.meias} meias</dd></div>
       <div><dt>Snacks</dt><dd>${reais(v.valorSnacks)}</dd><dd>${contar(v.snacks.reduce((s, i) => s + i.qtd, 0), 'item', 'itens')}</dd></div>
+      <div><dt>Taxa do site</dt><dd>${reais(v.valorTaxa)}</dd><dd>paga pelos clientes</dd></div>
       <div><dt>Cancelado</dt><dd>${reais(v.cancelados.total)}</dd><dd>${contar(v.cancelados.n, 'compra', 'compras')}, fora do total</dd></div>
     </dl>
     ${!v.pedidos ? html`<p class="vazio">Nenhuma venda neste período.</p>` : html`
       <h2>Por sessão</h2>${tabela('Vendas por sessão', ['Sessão', 'Filme', 'Ingressos', 'Valor'], v.sessoes.map((s) => [html`<a href="#sessao/${s.id}">${quando(s.inicio)}</a>`, s.filme, s.ingressos, reais(s.valor)]))}
       <h2>Por filme</h2>${tabela('Vendas por filme', ['Filme', 'Inteiras', 'Meias', 'Valor'], v.filmes.map((f) => [f.filme, f.inteiras, f.meias, reais(f.valor)]))}
-      ${v.dias.length > 1 && html`<h2>Por dia</h2>${tabela('Vendas por dia', ['Dia', 'Ingressos', 'Valor dos ingressos', 'Snacks', 'Total'], v.dias.map((d) => [diaCurto(d.dia), d.ingressos, reais(d.valorIngressos), reais(d.valorSnacks), reais(d.valorIngressos + d.valorSnacks)]))}`}
+      ${v.dias.length > 1 && html`<h2>Por dia</h2>${tabela('Vendas por dia', ['Dia', 'Ingressos', 'Valor dos ingressos', 'Snacks', 'Taxa', 'Total'], v.dias.map((d) => [diaCurto(d.dia), d.ingressos, reais(d.valorIngressos), reais(d.valorSnacks), reais(d.valorTaxa), reais(d.valorIngressos + d.valorSnacks + d.valorTaxa)]))}`}
       ${v.snacks.length > 0 && html`<h2>Snacks</h2>${tabela('Snacks vendidos', ['Produto', 'Quantidade', 'Valor'], v.snacks.map((s) => [s.nome, s.qtd, reais(s.valor)]))}`}`}`, 'Vendas')
 }
 
@@ -175,6 +176,7 @@ async function telaCompra(minha, codigo, pronto) {
       <h2>${p.filme.titulo}</h2><p>${diaLongo(p.sessao.inicio)}, ${hora(p.sessao.inicio)}, ${audio(p.sessao.audio)} <a href="#sessao/${p.sessao.id}">Ver o mapa</a></p>
       <ul class="itens">${p.ingressos.map((i) => html`<li><b>${i.lugar}</b><span>${TIPO[i.tipo] ?? 'Reservado'}${ESPECIAL[i.especial] && `, ${ESPECIAL[i.especial].toLowerCase()}`}${i.entrou && html`<small>Entrou ${quando(i.entrou)}</small>`}</span><span>${reais(i.preco ?? 0)}</span></li>`)}
         ${p.snacks.map((s) => html`<li><b>${s.qtd}x</b><span>${s.nome}<small>${s.escolhas.join(', ')}${s.entregue && ` Entregue ${quando(s.entregue)}`}</small></span><span>${reais(s.preco * s.qtd)}</span></li>`)}
+        ${p.taxa > 0 && html`<li><b></b><span>Taxa do site</span><span>${reais(p.taxa)}</span></li>`}
         <li class="soma"><span>Total</span><span>${reais(p.total ?? 0)}</span></li></ul>
     </section><section>
       <h2>Cliente</h2><ul class="fatos"><li>${p.email}</li><li>${p.celular || 'Sem celular'}</li>${p.pago && html`<li>${METODO[p.metodo]}, ${quando(p.pago)}</li>`}</ul>
