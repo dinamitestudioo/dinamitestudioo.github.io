@@ -1,14 +1,14 @@
 // Telas do painel em que o dono muda filmes, sessões, cardápio e preços
-import { api, avisar, html, reais } from './comum.js?v=0982b5685e'
-import { cartaz } from './cartazes.js?v=0982b5685e'
-import { CORES, pintar, tomDoCartaz } from './tons.js?v=0982b5685e'
+import { api, avisar, html, reais } from './comum.js?v=2b87134692'
+import { cartaz } from './cartazes.js?v=2b87134692'
+import { CORES, pintar, tomDoCartaz } from './tons.js?v=2b87134692'
 
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const SITUACAO = { breve: 'Em breve', encerrado: 'Já saiu de cartaz', fora: 'Fora do site' }
 const AUDIOS = { DUB: 'Dublado', LEG: 'Legendado', NAC: 'Nacional' }
 const IMAGEM = {
   cartaz: { largura: 700, altura: 1050, serve: (l, a) => a > l, falta: 'O cartaz precisa ser uma imagem em pé.' },
-  banner: { largura: 1920, altura: 1080, serve: (l, a) => l >= a * 1.6, falta: 'A imagem do carrossel precisa ser larga, deitada.' },
+  banner: { largura: 2880, altura: 1600, serve: (l, a) => l >= a * 1.3, falta: 'A imagem do carrossel precisa ser larga, deitada.' },
 }
 const opcoes = (lista, atual) => lista.map(([v, nome]) => html`<option value="${v}" ${v === atual && html`selected`}>${nome}</option>`)
 const campo = (nome, rotulo, valor, resto = '') => html`<label>${rotulo}<input name="${nome}" value="${valor}" ${resto}></label>`
@@ -48,6 +48,7 @@ export function filme({ filmes: lista }, id) {
         <label>Formato<select name="formato">${opcoes([['2D', '2D'], ['3D', '3D']], f.formato)}</select></label>
         ${campo('trailer', 'Link do trailer no YouTube', f.trailer && `https://youtu.be/${f.trailer}`, html`placeholder="https://youtu.be/..."`)}
       </div>
+      <label class="sinopse">Sinopse<textarea name="sinopse" rows="4" maxlength="400" placeholder="A história em duas ou três frases, sem contar o final">${f.sinopse}</textarea></label>
       <div class="imagens">${envio('cartaz', 'Cartaz', 'Imagem em pé.', f.cartaz)}
         ${envio('banner', 'Imagem do carrossel', 'Imagem larga, deitada. Com ela, o filme passa no carrossel da página inicial enquanto estiver em cartaz.', f.banner)}</div>
       <fieldset class="cores"><legend>Cor do filme</legend><p class="nota">Pinta o carrossel, a página do filme e o ingresso.</p>

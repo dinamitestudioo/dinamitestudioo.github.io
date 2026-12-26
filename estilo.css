@@ -19,13 +19,13 @@
   --papel: oklch(99% 0.004 20); --google: oklch(99% 0.002 260); --google-tinta: oklch(25% 0.01 260); --google-toque: oklch(94% 0.004 270);
   --fraco: oklch(78% 0.04 10);
   --certo: oklch(43% 0.1 152);
-  --vendido: oklch(58% 0.145 252);
+  --vendido: oklch(53% 0.145 252);
   --entrou: oklch(52% 0.12 152);
   --listra: oklch(57% 0.06 8);
   --titulos: Titulos, Barlow, sans-serif; --corpo: Barlow, system-ui, sans-serif;
   --e1: 2px; --e2: 4px; --e3: 8px; --e4: 12px; --e5: 16px; --e6: 24px; --e7: 40px; --e8: 64px; --e9: 96px; --e10: 144px;
   --sai: cubic-bezier(0.16, 1, 0.3, 1); --ja: 120ms; --curto: 220ms; --longo: 420ms;
-  --lado: max(clamp(20px, 4.5vw, 64px), calc(50vw - 656px)); --topo: 103px;
+  --lado: max(clamp(20px, 4.5vw, 64px), calc(50vw - 656px)); --topo: 103px; --faixa: 35px;
   color-scheme: dark;
 }
 /* Cada filme tem um tom (tons.js). Claridade e força são fixas, então o texto escuro sempre se lê. */
@@ -113,7 +113,7 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .quadro { position: relative; overflow: hidden }
 .trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain }
 .trilho::-webkit-scrollbar { display: none }
-.slide { position: relative; z-index: 0; flex: 0 0 100%; height: clamp(520px, calc(100svh - 64px), 780px); display: grid; align-items: end; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always }
+.slide { position: relative; z-index: 0; flex: 0 0 100%; height: max(520px, calc(100svh - var(--faixa))); display: grid; align-items: end; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always }
 .slide img { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 74%; height: 100%; object-fit: cover }
 .slide::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--cor) 34%, var(--cor-zero) 62%) }
 .slide-texto { padding: 0 0 88px var(--lado); max-width: calc(var(--lado) + min(46vw, 640px)) }
@@ -200,10 +200,13 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 /* página do filme: a tela inteira na cor dele */
 .pagina-filme { min-height: calc(100svh - var(--topo)); margin: -28px calc(var(--lado) * -1) -64px; padding: var(--e6) var(--lado) var(--e8) }
 .pagina-filme .voltar { display: inline-block; margin-bottom: var(--e5) }
-.filme { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 var(--e8); align-items: start }
-.capa { position: relative; grid-row: span 2 }
-.filme h1 { font-size: clamp(2.5rem, 7vw, 6.5rem); line-height: 1 }
-.filme .ficha { margin: var(--e6) 0 var(--e7); font-weight: 600 }
+.filme { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 var(--e8); align-items: start }
+.capa { position: relative; grid-row: span 3 }
+.filme h1 { font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: 1 }
+.filme .ficha { margin: var(--e5) 0 var(--e6); font-weight: 600 }
+.escolha .botao { margin-top: var(--e5); background: var(--tinta); color: var(--claro) }
+.escolha .botao:hover { background: var(--realce); color: var(--sobre-realce) }
+.filme .sinopse { max-width: 60ch; margin-bottom: var(--e6); font-size: 1.1875rem; line-height: 1.5; text-wrap: pretty }
 .filme h2 { margin-bottom: var(--e4); font-size: 1.4375rem }
 .horarios { display: flex; flex-wrap: wrap; gap: var(--e4); margin-bottom: var(--e6) }
 .horarios > * { display: grid; min-width: 168px; padding: var(--e5) var(--e6); background: var(--tinta); color: var(--claro); text-decoration: none; transition: background-color var(--ja) }
@@ -211,8 +214,8 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .horarios > a:active { transform: translateY(1px) }
 .horarios b { font-size: 2.5rem; line-height: 1.1; font-family: var(--titulos); font-variant-numeric: tabular-nums }
 .horarios .esgotada { background: none; box-shadow: inset 0 0 0 2px var(--tinta); color: var(--tinta) }
-.ver-trailer { position: absolute; inset: 0; width: 100%; display: grid; place-items: end center; padding: 0 0 var(--e5) }
-.ver-trailer span { display: flex; align-items: center; gap: var(--e3); min-height: 48px; padding: 0 var(--e6) 0 var(--e5); background: var(--tinta); color: var(--claro); font-weight: 700; transition: background-color var(--ja) }
+.ver-trailer { display: block; width: 100%; padding: 0 }
+.ver-trailer span { display: flex; align-items: center; justify-content: center; gap: var(--e3); min-height: 48px; background: var(--tinta); color: var(--claro); font-weight: 700; transition: background-color var(--ja) }
 .ver-trailer:hover span { background: var(--realce); color: var(--sobre-realce) }
 .ver-trailer svg { width: 18px; height: 18px; fill: currentColor }
 #trailer { width: min(1080px, 94vw, 150dvh); max-width: none; padding: 0; border: 0; overflow: hidden; background: var(--base); color: var(--texto) }
@@ -239,6 +242,9 @@ body:has(.carrossel):not(.rolou) .fixo::before { opacity: 1 }
 .tempo.acabando, .tempo.acabando b { color: var(--alerta) }
 .barra { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--e5); margin: 32px calc(var(--lado) * -1) 0; padding: var(--e4) var(--lado) calc(var(--e4) + env(safe-area-inset-bottom)); background: var(--base); border-top: 4px solid var(--cor) }
 main:has(.barra) { padding-bottom: 0 }
+/* no meio da compra o rodapé encolhe */
+body:has(.barra) .endereco { display: none }
+body:has(.barra) .rodape { padding-block: var(--e6) }
 .barra div { display: grid; min-width: 0 }
 .barra b { font-size: 1.4375rem; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
 .barra span { color: var(--apoio); font-size: .9375rem }
@@ -267,6 +273,8 @@ button.lugar:hover { box-shadow: 0 0 0 2px var(--claro) }
 .telao { position: relative; z-index: 3; margin: 0 54px var(--e5); border-top: 8px solid var(--cor); text-align: center; color: var(--texto); font-weight: 600; font-size: .9375rem; padding-top: var(--e3) }
 .telao span { position: sticky; left: calc(50cqw - 16px); right: calc(50cqw - 16px) }
 .legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e3) var(--e6); margin-bottom: var(--e6); font-size: .9375rem; color: var(--apoio) }
+/* em tela larga a legenda fica ao lado do mapa, e a sala sobe */
+@media (min-width: 1280px) { main:not(.painel *) > .legenda { position: absolute; z-index: 3; flex-direction: column; gap: var(--e4); padding-top: var(--e3) } }
 .legenda li { display: flex; align-items: center; gap: var(--e3) }
 .legenda .lugar { width: 22px; height: 22px }
 
@@ -352,6 +360,7 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
 /* ingresso */
 .pronto { max-width: 460px; margin: 0 auto; text-align: center; display: grid; gap: var(--e5) }
 .pronto > p { color: var(--apoio) }
+@media (min-width: 800px) { .pronto > h1 { margin-inline: -140px } }
 .ingresso { position: relative; margin: var(--e3) 0; padding: var(--e6); text-align: left }
 .ingresso img { display: block; margin: 0 auto; width: 264px; height: 264px; padding: var(--e4); background: var(--papel) }
 .selo { margin: 0 0 var(--e5); padding: var(--e3); background: var(--tinta); color: var(--amarelo); text-align: center; font-weight: 700; font-size: .9375rem }
@@ -360,7 +369,7 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
 .picote::before, .picote::after { content: ''; position: absolute; top: -16px; width: 28px; height: 28px; background: var(--chao) }
 .picote::before { left: -14px } .picote::after { right: -14px }
 .ingresso h2 { font-size: 2.25rem }
-.ingresso h3 { margin-top: var(--e6); font-size: 1.1875rem }
+.ingresso h3 { margin: var(--e6) 0 var(--e3); font-size: 1.1875rem }
 .quando { margin: var(--e5) 0 } .quando b { margin-right: var(--e3); font-family: var(--titulos); font-size: 1.953rem; line-height: 1.1 }
 .ingresso li { display: flex; gap: var(--e4); padding: var(--e3) 0; border-top: 1px solid var(--linha) }
 .ingresso li b { min-width: 38px }
@@ -370,6 +379,13 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
 .acoes .botao-fino { min-height: 52px }
 .recado { max-width: 640px; margin: var(--e8) auto; text-align: center; display: grid; gap: var(--e5); justify-items: center }
 .meus { max-width: 800px } .meus > ul, .meus > .nota, .meus > .botao { margin-top: var(--e6) }
+.guardados { display: grid; gap: var(--e4) }
+.guardados li > * { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: var(--e5) var(--e6); padding: var(--e5); text-decoration: none }
+.guardados li:not(.campo) { background: var(--base) }
+.guardados h2 { font-size: 1.75rem }
+.guardados p { margin-top: var(--e4) }
+.guardados .botao { background: var(--tinta); color: var(--claro) }
+.guardados a:hover .botao { background: var(--realce); color: var(--sobre-realce) }
 .sair { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e4) var(--e6); margin-top: var(--e7); color: var(--apoio) }
 .sair .botao-fino { color: var(--texto) }
 
@@ -463,6 +479,7 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
 .editar label.senha-preco[hidden] { display: none }
 .editar .campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e5) var(--e6); margin-bottom: var(--e5) }
 .painel .editar :is(input:not([type=checkbox], [type=hidden], [type=file]), select, textarea) { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 var(--e4); border: 1px solid var(--borda); background: var(--base); color: inherit; font: inherit; font-weight: 400; color-scheme: dark }
+.editar label.sinopse { margin-bottom: var(--e6) }
 .painel .editar textarea { padding: 10px var(--e4); resize: vertical }
 .editar fieldset .marcar { min-width: 76px }
 .editar > .botao { margin-top: var(--e4) }
@@ -553,9 +570,11 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
   .topo nav { gap: var(--e5) } .topo nav a, .topo nav button { font-size: clamp(.75rem, 3.7vw, .9375rem) }
   .topo nav a[href="/#em-breve"] { display: none }
   .rodape { padding-top: var(--e7) }
-  .pagina-filme { margin-top: -16px; padding-top: var(--e3) }
+  .pagina-filme { margin-top: -16px; padding-top: var(--e1) }
+  .pagina-filme .voltar { margin-bottom: var(--e2) }
+  .escolha .dias { flex-wrap: nowrap; position: relative; margin: 0 calc(var(--lado) * -1) var(--e6); padding: 0 var(--lado); overflow-x: auto; scrollbar-width: none }
+  .escolha .dias button:focus-visible { outline-offset: -5px }
   .carrossel { margin-top: calc(-16px - var(--topo)) }
-  .slide { height: clamp(520px, calc(100svh - 96px), 720px) }
   .slide img { inset: 0 0 auto; width: 100%; height: 66% }
   .slide::after { background: linear-gradient(0deg, var(--cor) 38%, var(--cor-zero) 66%) }
   .slide-texto { max-width: none; padding: 0 var(--lado) 72px }
@@ -574,12 +593,13 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
   .lista a { grid-template-columns: minmax(0, 1fr) 72px }
   .filme { grid-template-columns: 130px minmax(0, 1fr); gap: var(--e6) var(--e5) }
   .filme h1 { font-size: clamp(1.4375rem, 7.4vw, 2.5rem) }
-  .capa { grid-row: auto } .escolha { grid-column: 1 / -1 } .nome { align-self: center }
+  .capa { grid-row: auto } .escolha, .filme .sinopse { grid-column: 1 / -1 } .filme .sinopse { margin: 0; font-size: 1.0625rem } .nome { align-self: center }
   .filme .ficha { flex-wrap: wrap; margin: var(--e4) 0 0 }
   .horarios > * { flex: 1 1 140px; min-width: 0; padding: var(--e4) var(--e5) }
   .passos li { justify-content: center; gap: var(--e3); padding: 0 var(--e2); font-size: .9375rem }
   .legenda { gap: var(--e3) var(--e5) }
   .credito { flex-basis: 100%; order: 2 }
+  .guardados li > * { grid-template-columns: 72px minmax(0, 1fr); gap: var(--e4) var(--e5) } .guardados h2 { font-size: 1.4375rem } .guardados .botao { grid-column: 1 / -1 }
   .campos-pagar { grid-template-columns: 1fr 1fr }
   .cardapio li { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e5) }
   .cardapio .preco { grid-area: 2 / 1; color: var(--texto) }
@@ -589,7 +609,6 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
   .marca img { width: 74px } .topo { column-gap: var(--e4) } .topo nav { gap: var(--e4) }
   .passos b { display: none }
   .filme { grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--e4) }
-  .ver-trailer span { padding: 0 var(--e4) 0 var(--e3) }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 @media print {
@@ -603,4 +622,7 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
 @media (max-width: 700px) { .meus .sair a { margin-left: 0 } }
 #copias .segredo { font-size: clamp(1rem, 4.6vw, 1.5rem); letter-spacing: .02em }
 .painel h1, .painel h2, .painel h3, .equipe h1, .equipe h2 { line-height: 1.16 }
-.painel h1 + .nota { margin-top: var(--e3) } .painel .nota + h3 { margin-top: var(--e6) }
+.painel h1 + .nota { margin-top: var(--e3) } .painel h3 { margin-top: var(--e7) }
+.painel p + .nota { margin-top: var(--e3) } .painel .nota + label { display: block; margin-top: var(--e5) }
+.painel input[type=checkbox] { accent-color: var(--vermelho) }
+.painel .exemplo .botao { width: auto; justify-self: start; background: none; box-shadow: inset 0 0 0 1px var(--borda); color: var(--texto) } .painel .exemplo .botao:hover { background: var(--alto) }

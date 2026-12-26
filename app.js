@@ -1,10 +1,10 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome, nomeGrande } from './comum.js?v=0982b5685e'
-import { privacidade } from './privacidade.js?v=0982b5685e'
-import { cartaz } from './cartazes.js?v=0982b5685e'
-import { pintarTons } from './tons.js?v=0982b5685e'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=0982b5685e'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=0982b5685e'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=0982b5685e'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome, nomeGrande } from './comum.js?v=2b87134692'
+import { privacidade } from './privacidade.js?v=2b87134692'
+import { cartaz } from './cartazes.js?v=2b87134692'
+import { pintarTons } from './tons.js?v=2b87134692'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=2b87134692'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=2b87134692'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=2b87134692'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }
@@ -51,6 +51,10 @@ document.addEventListener('click', (e) => {
   ir(a.getAttribute('href'))
 })
 
+// O carrossel vai até o fim da tela: desconta a altura real da faixa de aviso, que some no site definitivo
+const faixa = document.getElementById('faixa-teste')
+new ResizeObserver(() => document.documentElement.style.setProperty('--faixa', `${faixa.getBoundingClientRect().height}px`)).observe(faixa)
+
 // O filme da tela dá a cor da página, do cartaz até o ingresso
 function mostrar(conteudo, titulo, filme) {
   const foco = document.activeElement?.dataset?.foco
@@ -59,6 +63,8 @@ function mostrar(conteudo, titulo, filme) {
   document.body.dataset.tom = filme ?? ''
   pintarTons(document.body, base?.filmes)
   if (titulo) document.title = `${titulo} | Cinemec`
+  const diaMarcado = tela.querySelector('.pagina-filme .dias [aria-pressed=true]')
+  if (diaMarcado) diaMarcado.parentElement.scrollLeft = diaMarcado.offsetLeft - 60
   if (foco) tela.querySelector(`[data-foco="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true })
 }
 
@@ -159,6 +165,7 @@ function telaFilme(id) {
     <a class="voltar" href="/">Todos os filmes</a>
     <div class="filme"><div class="capa">${cartaz(f)}${botaoTrailer(f)}</div>
       <div class="nome"><h1>${nomeGrande(f.titulo)}</h1>${ficha(f)}</div>
+      ${f.sinopse && html`<p class="sinopse">${f.sinopse}</p>`}
       <div class="escolha">${dias.length ? html`
         <h2>Dia</h2>
         <div class="dias" role="group" aria-label="Dia">${dias.map((d) => html`<button data-acao="dia" data-valor="${d}" data-foco="dia-${d}" aria-pressed="${d === dia}"><span>${diaCurto(d)[0]}</span><b>${diaCurto(d)[1]}</b></button>`)}</div>
@@ -167,7 +174,7 @@ function telaFilme(id) {
           ? html`<a href="/sessao/${s.id}"><b>${s.hora}</b><span>${audio(s.audio)}</span></a>`
           : html`<span class="esgotada"><b>${s.hora}</b><span>Esgotada</span></span>`)}</div>
         <p class="nota">Inteira ${reais(base.cinema.precos.inteira)}, meia ${reais(base.cinema.precos.meia)}.${avisoTaxa()}</p>`
-      : html`<p class="nota">Ainda sem sessões abertas no Cinemec.</p>`}
+      : html`<p>Ainda sem sessões abertas no Cinemec.</p><a class="botao" href="/#em-cartaz">Ver filmes em cartaz</a>`}
     </div></div></section>`, f.titulo, f.id)
 }
 
@@ -510,7 +517,10 @@ async function telaMeus(minha) {
   const pedidos = await api('/conta/pedidos')
   if (minha !== rota) return
   mostrar(html`<section class="meus"><h1>Meus ingressos</h1>
-    ${pedidos.length ? html`<ul class="cardapio">${pedidos.map((p) => html`<li><div><b>${p.filme.titulo}</b><span>${diaLongo(p.sessao.inicio)}, ${hora(p.sessao.inicio)}. ${p.ingressos.map((i) => i.lugar).join(', ')}</span></div>${p.status === 'cancelado' ? html`<em class="cancelado">Cancelado</em>` : html`<a class="botao-fino" href="/ingresso/${p.codigo}">Abrir</a>`}</li>`)}</ul>`
+    ${pedidos.length ? html`<ul class="guardados">${pedidos.map((p) => {
+      const dentro = html`${cartaz(p.filme)}<div><h2>${nomeGrande(p.filme.titulo)}</h2><p><b>${diaLongo(p.sessao.inicio)}, ${hora(p.sessao.inicio)}</b><br>${p.ingressos.length === 1 ? 'Lugar' : 'Lugares'} ${p.ingressos.map((i) => i.lugar).join(', ')}</p></div>`
+      return p.status === 'cancelado' ? html`<li><div>${dentro}<em class="cancelado">Cancelado</em></div></li>` : html`<li class="campo" data-tom="${p.filme.id}"><a href="/ingresso/${p.codigo}">${dentro}<span class="botao">Abrir</span></a></li>`
+    })}</ul>`
       : html`<p class="nota">Você ainda não comprou ingressos.</p><a class="botao" href="/">Ver filmes</a>`}
     <p class="sair">${conta.nome}, ${conta.email} <a class="botao-fino" href="/minha-conta">Minha conta</a> <button class="botao-fino" data-acao="sair">Sair</button></p>
   </section>`, 'Meus ingressos')

@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=0982b5685e'
-import * as acessos from './acessos.js?v=0982b5685e'
-import * as editar from './editar.js?v=0982b5685e'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=2b87134692'
+import * as acessos from './acessos.js?v=2b87134692'
+import * as editar from './editar.js?v=2b87134692'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -58,7 +58,7 @@ async function telaVendas(minha) {
     ${v.testes > 0 && html`<p class="erro">${v.testes === v.pedidos ? 'Todas as compras' : contar(v.testes, 'compra', 'compras')} deste período ${v.testes === 1 && v.pedidos > 1 ? 'é' : 'são'} de teste. Nenhum dinheiro entrou por elas.</p>`}
     <dl class="numeros">
       <div><dt>Total vendido</dt><dd>${reais(v.total)}</dd><dd>${contar(v.pedidos, 'compra', 'compras')}</dd></div>
-      <div><dt>Ingressos</dt><dd>${reais(v.valorIngressos)}</dd><dd>${v.ingressos - v.meias} inteiras, ${v.meias} meias</dd></div>
+      <div><dt>Ingressos</dt><dd>${reais(v.valorIngressos)}</dd><dd>${contar(v.ingressos - v.meias, 'inteira', 'inteiras')}, ${contar(v.meias, 'meia', 'meias')}</dd></div>
       <div><dt>Snacks</dt><dd>${reais(v.valorSnacks)}</dd><dd>${contar(v.snacks.reduce((s, i) => s + i.qtd, 0), 'item', 'itens')}</dd></div>
       <div><dt>Taxa do site</dt><dd>${reais(v.valorTaxa)}</dd><dd>paga pelos clientes</dd></div>
       <div><dt>Cancelado</dt><dd>${reais(v.cancelados.total)}</dd><dd>${contar(v.cancelados.n, 'compra', 'compras')}, fora do total</dd></div>
