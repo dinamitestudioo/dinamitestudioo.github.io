@@ -1,8 +1,9 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=2b87134692'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO } from './comum.js?v=eabe23f72c'
 
 const tela = document.getElementById('tela')
 let camera = null
 let pedido = null
+let duvida = null // ação enviada sem resposta: a internet caiu, mas o servidor pode ter registrado
 
 // Cada aparelho mostra só a parte de quem o usa. Pergunta de novo a cada PIN, porque o aparelho pode trocar de mão.
 const POSTOS = { portaria: ['Portaria', 'Libera a entrada'], balcao: ['Balcão', 'Entrega os snacks'], ambos: ['Os dois', 'Uma pessoa cuida de tudo'] }
@@ -38,17 +39,22 @@ function telaLeitura() {
     <form id="codigo"><label for="campo-codigo">Ou digite o código</label><div class="linha"><input id="campo-codigo" name="codigo" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" required><button class="botao">Buscar</button></div></form>`)
 }
 
-async function abrirCamera() {
+async function abrirCamera(botao) {
+  botao.disabled = true // dois toques abririam duas câmeras, e uma ficaria ligada
   const leitor = document.getElementById('leitor')
+  let imagem
   try {
-    camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+    imagem = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
   } catch {
+    botao.disabled = false
     return avisar('A câmera não abriu. Libere o acesso no navegador ou digite o código.')
   }
+  if (!leitor.isConnected) return imagem.getTracks().forEach((t) => t.stop()) // saiu da tela antes de liberar a câmera
+  camera = imagem
   leitor.innerHTML = html`<video playsinline muted aria-label="Imagem da câmera"></video>`
   const video = leitor.querySelector('video')
   video.srcObject = camera
-  await video.play()
+  await video.play().catch(() => {}) // interrompido por quem saiu da tela
   const quadro = document.createElement('canvas')
   const ctx = quadro.getContext('2d', { willReadFrequently: true })
   const procurar = () => {
@@ -105,13 +111,29 @@ function telaPedido(feito) {
 }
 
 async function mudar(parte, dados, feito) {
-  try { pedido = await api(`/equipe/pedidos/${pedido.codigo}/${parte}`, dados); telaPedido(feito); scrollTo(0, 0) } catch (e) { falhou(e) }
+  try { pedido = await api(`/equipe/pedidos/${pedido.codigo}/${parte}`, dados); telaPedido(feito); scrollTo(0, 0) } catch (e) {
+    if (e.status && e.status < 500) return falhou(e)
+    duvida = { parte, lugares: dados.lugares, feito }
+    mostrar(html`<div class="situacao atencao" role="alert"><h1>Sem resposta</h1><p>A internet falhou e não dá para saber se ficou registrado. Confira antes de continuar.</p></div><button class="botao" data-acao="conferir">Conferir agora</button>`)
+  }
+}
+async function conferirDuvida(botao) {
+  botao.disabled = true
+  const { parte, lugares, feito } = duvida
+  try { pedido = await api(`/equipe/pedidos/${pedido.codigo}`) } catch (e) {
+    if (e.status && e.status < 500) return falhou(e)
+    botao.disabled = false
+    return avisar(e.message)
+  }
+  const registrado = parte === 'entrada' ? pedido.ingressos.every((i) => i.entrou || !lugares.includes(i.lugar)) : pedido.snacks.every((s) => s.entregue)
+  telaPedido(registrado && feito)
 }
 
 tela.addEventListener('click', (e) => {
   const acao = e.target.closest('[data-acao]')
   if (!acao) return
-  if (acao.dataset.acao === 'camera') abrirCamera()
+  if (acao.dataset.acao === 'camera') abrirCamera(acao)
+  if (acao.dataset.acao === 'conferir') conferirDuvida(acao)
   if (acao.dataset.acao === 'outro') telaLeitura()
   if (acao.dataset.acao === 'trocar') telaPosto()
   if (acao.dataset.acao === 'posto') { escolherPosto(acao.dataset.valor); telaLeitura() }
