@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=eabe23f72c'
-import * as acessos from './acessos.js?v=eabe23f72c'
-import * as editar from './editar.js?v=eabe23f72c'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=1731962e65'
+import * as acessos from './acessos.js?v=1731962e65'
+import * as editar from './editar.js?v=1731962e65'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -17,36 +17,44 @@ let periodo = { de: hojeMais(0), ate: hojeMais(0) }
 let mapa = null      // sessão aberta
 let marcados = []    // lugares livres ou bloqueados escolhidos no mapa
 let visita = 0       // descarta respostas de telas que já foram trocadas
+let eu = null        // quem está usando o painel
+let instalando = false // o dono ainda não criou o acesso com e-mail: vale a senha de instalação
 
 const mostrar = (c, titulo) => { tela.innerHTML = c; document.title = `${titulo} | Painel Cinemec`; editar.pintarCores(tela.querySelector('.cores')?.form) }
 // No celular cada linha vira um bloco: o título em cima e o resto com o nome da coluna (data-coluna)
 const TIPO_COLUNA = { Filme: 'chave', Cliente: 'chave', Produto: 'chave', Detalhe: 'larga', ...Object.fromEntries(['Ingressos', 'Inteiras', 'Meias', 'Valor', 'Valor dos ingressos', 'Snacks', 'Total', 'Quantidade'].map((c) => [c, 'numero'])) }
 const tabela = (nome, colunas, linhas) => html`<div class="rolar" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${colunas.map((c) => html`<th scope="col" class="${TIPO_COLUNA[c]}">${c}</th>`)}</tr></thead><tbody>${linhas.map((l) => html`<tr>${l.map((c, i) => html`<td class="${TIPO_COLUNA[colunas[i]]}" data-coluna="${colunas[i]}">${c}</td>`)}</tr>`)}</tbody></table></div>`
 
-function telaSenha(erro = '') {
+function telaSenha(erro = '', email = '') {
   uso = Date.now()
+  eu = null
   menu.hidden = true
-  mostrar(html`<form id="senha" class="porta"><h1>Painel do dono</h1><label for="campo-senha">Senha</label><input id="campo-senha" name="senha" type="password" autocomplete="current-password" required>
+  mostrar(html`<form id="senha" class="porta"><h1>Painel do cinema</h1>${instalando ? html`<p class="nota">Digite a senha de instalação para criar o acesso do dono.</p>` : html`<label for="campo-email">E-mail</label><input id="campo-email" name="email" type="email" value="${email}" autocomplete="username" required>`}<label for="campo-senha">Senha</label><input id="campo-senha" name="senha" type="password" autocomplete="current-password" required>
     <p class="erro" role="alert">${erro}</p><button class="botao">Entrar</button></form>`, 'Entrar')
-  document.getElementById('campo-senha').focus()
+  document.getElementById(instalando || email ? 'campo-senha' : 'campo-email').focus()
 }
-function telaCodigo(senha, erro = '') {
+function telaCodigo(dados, erro = '') {
   mostrar(html`<form id="codigo" class="porta"><h1>Segundo código</h1><p class="nota">Abra o aplicativo autenticador no celular e digite o número do Cinemec. Sem o celular, use um código de reserva.</p><label for="campo-codigo">Código</label><input id="campo-codigo" name="codigo" autocomplete="one-time-code" autocapitalize="off" maxlength="12" required>
     <p class="erro" role="alert">${erro}</p><button class="botao">Entrar</button></form>`, 'Entrar')
   const form = document.getElementById('codigo')
-  form.senha = senha // só na memória da página
+  form.dados = dados // só na memória da página
   form.elements.codigo.focus()
 }
-async function entrar(senha, codigo) {
-  try { (await api('/dono/entrar', { senha, codigo })).codigo ? telaCodigo(senha) : await abrir() } catch (e) { codigo && e.status !== 401 ? telaCodigo(senha, e.message) : telaSenha(e.message) }
+async function entrar(dados, codigo) {
+  try { (await api('/dono/entrar', { ...dados, codigo })).codigo ? telaCodigo(dados) : await abrir() } catch (e) {
+    if (codigo && e.status !== 401) return telaCodigo(dados, e.message)
+    await conferirPorta()
+    telaSenha(e.message, dados.email)
+  }
 }
+const conferirPorta = () => api('/dono/porta').then((p) => { instalando = p.primeiro }, () => {})
 
 // ---------- vendas ----------
 async function telaVendas(minha) {
   const [v, { codigo, erradas, precos }] = await Promise.all([api(`/dono/vendas?${new URLSearchParams(periodo)}`), api('/dono/acessos')])
   if (minha !== visita) return
   const atalhos = [['Hoje', 0], ['7 dias', -6], ['30 dias', -29]]
-  mostrar(html`<h1>Vendas</h1>${erradas >= 5 && html`<p class="erro">Alguém errou a senha do painel ou o PIN da portaria ${erradas} vezes nas últimas 24 horas. <a href="#historico">Ver no histórico</a></p>`}${precos.length > 0 && html`<p class="exemplo"><b>${contar(precos.length, 'preço mudado', 'preços mudados')} nas últimas 24 horas.</b> ${quando(precos[0].quando)}: ${precos[0].detalhe}. <a href="#historico">Ver no histórico</a></p>`}${!codigo.ligado && html`<p class="nota">O painel está protegido só pela senha. <a href="#acessos">Ligar o segundo código</a></p>`}
+  mostrar(html`<h1>Vendas</h1>${erradas >= 5 && html`<p class="erro">Alguém errou a senha do painel ou o PIN da portaria ${erradas} vezes nas últimas 24 horas. <a href="#historico">Ver no histórico</a></p>`}${precos.length > 0 && html`<p class="exemplo"><b>${contar(precos.length, 'preço mudado', 'preços mudados')} nas últimas 24 horas.</b> ${quando(precos[0].quando)}: ${precos[0].detalhe}. <a href="#historico">Ver no histórico</a></p>`}${!codigo.ligado && html`<p class="nota">O seu acesso está protegido só pela senha. <a href="#acessos">Ligar o segundo código</a></p>`}
     <form id="periodo" class="filtro">
       <div class="alternar" role="group" aria-label="Período">${atalhos.map(([nome, d]) => html`<button type="button" data-acao="atalho" data-valor="${d}" aria-pressed="${v.de === hojeMais(d) && v.ate === hojeMais(0)}">${nome}</button>`)}</div>
       <label>De <input type="date" name="de" value="${v.de}" required></label><label>até <input type="date" name="ate" value="${v.ate}" required></label>
@@ -191,7 +199,7 @@ async function telaCompra(minha, codigo, pronto) {
 async function telaHistorico(minha) {
   const lista = await api('/dono/registro')
   if (minha !== visita) return
-  mostrar(html`<h1>Histórico</h1><p class="nota">As 200 últimas ações do dono e da equipe, e as tentativas de entrar com senha ou PIN errado.</p>
+  mostrar(html`<h1>Histórico</h1><p class="nota">As 200 últimas ações de quem usa o painel e da equipe, e as tentativas de entrar com senha ou PIN errado.</p>
     ${lista.length ? tabela('Histórico', ['Quando', 'Quem', 'Ação', 'Detalhe'], lista.map((r) => [quando(r.quando), r.quem, r.acao, html`${r.detalhe}${r.pedido && html` <a href="#compra/${r.pedido}">Ver a compra</a>`}`])) : html`<p class="vazio">Nada por aqui ainda.</p>`}`, 'Histórico')
 }
 
@@ -214,6 +222,15 @@ async function abrir({ manterRolagem } = {}) {
   const [pagina, resto] = decodeURIComponent(location.hash.slice(1) || 'vendas').split(/\/(.*)/s)
   if (pagina !== 'sessao' || mapa?.sessao.id !== resto) marcados = []
   try {
+    eu ??= await api('/dono/turno')
+    if (minha !== visita) return
+    if (eu.primeiro || eu.provisoria) {
+      menu.hidden = true
+      mostrar(eu.primeiro ? acessos.primeiroAcesso() : acessos.criarSenha(eu), 'Crie o seu acesso')
+      eu = null // confere de novo depois de salvar
+      return
+    }
+    instalando = false
     if (pagina === 'sessoes') await telaSessoes(minha, resto === 'antigas')
     else if (pagina === 'sessao') await telaSessao(minha, resto)
     else if (pagina === 'compras') await telaCompras(minha, resto)
@@ -285,8 +302,8 @@ tela.addEventListener('submit', (e) => {
   e.preventDefault()
   const f = e.target
   const d = new FormData(f, e.submitter)
-  if (f.id === 'senha') entrar(d.get('senha'))
-  if (f.id === 'codigo') entrar(f.senha, d.get('codigo'))
+  if (f.id === 'senha') entrar({ email: d.get('email') ?? '', senha: d.get('senha') })
+  if (f.id === 'codigo') entrar(f.dados, d.get('codigo'))
   if (Object.hasOwn(acessos.FORMULARIOS, f.id)) executar(f, () => acessos.FORMULARIOS[f.id](Object.fromEntries(d), recarregar))
   if (f.id === 'periodo') { periodo = { de: d.get('de'), ate: d.get('ate') }; abrir({ manterRolagem: true }) }
   if (f.dataset.rota) executar(f, async () => {
@@ -344,4 +361,5 @@ setInterval(() => {
   api('/dono/turno').catch((e) => { if (e.status === 401 && !menu.hidden) { visita++; telaSenha('Seu acesso venceu. Entre de novo.') } })
 }, 60_000)
 addEventListener('hashchange', () => abrir())
+await conferirPorta()
 abrir()

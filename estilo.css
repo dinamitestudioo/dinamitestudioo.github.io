@@ -520,13 +520,15 @@ legend { font-weight: 600; margin-bottom: var(--e3); padding: 0 }
 .reservas { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--e3) 20px; margin-top: var(--e4); font-size: 1.1875rem; font-weight: 700; font-variant-numeric: tabular-nums }
 .acoes-codigo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e4); margin-top: var(--e5) }
 .acoes-codigo .botao { min-height: 44px }
-#pin-novo:not(:empty) { max-width: 460px; margin: 18px 0 }
+#senha-nova .segredo { font-size: clamp(1.125rem, 5vw, 1.625rem); letter-spacing: .02em }
+.painel form.porta.editar { margin: 6vh auto }
+:is(#pin-novo, #senha-nova):not(:empty) { max-width: 460px; margin: 18px 0 }
 .segredo { font-size: 2.25rem; font-weight: 700; letter-spacing: .12em; font-variant-numeric: tabular-nums }
 .pessoas { max-width: 860px; margin: 14px 0 26px }
 .pessoas li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: var(--e4) 0; border-bottom: 1px solid var(--linha) }
 .pessoas span { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere }
 .planilha { margin: 0 0 18px } .planilha form { margin-top: 14px }
-.pessoas details { flex-basis: 100% } :is(#pessoa, .pessoas) .campos { grid-template-columns: minmax(0, 1fr) }
+.pessoas details { flex-basis: 100% } :is(#pessoa, #dono-novo, .pessoas) .campos { grid-template-columns: minmax(0, 1fr) }
 .turno { display: flex; align-items: center; gap: 14px; min-width: 0; overflow-wrap: anywhere }
 .turno [hidden] { display: none }
 #codigo-dono .exemplo { margin-top: var(--e4) }
