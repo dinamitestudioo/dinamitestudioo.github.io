@@ -1,5 +1,5 @@
 // MODELO de política de privacidade. Antes de vender, preencha CONTROLADOR e peça revisão de um advogado.
-import { html } from './comum.js?v=213b667627'
+import { html } from './comum.js?v=0982b5685e'
 const CONTROLADOR = { empresa: '', cnpj: '', email: '' }
 const pronto = Object.values(CONTROLADOR).every(Boolean)
 

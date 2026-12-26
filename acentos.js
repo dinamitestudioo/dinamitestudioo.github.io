@@ -2,7 +2,7 @@
 // Aqui a letra sem acento é escrita com ela e o acento é desenhado por cima, em estilo.css.
 // O texto de verdade continua na página, para leitor de tela, busca e copiar.
 // Se a fonte for trocada por uma com acentos, basta apagar este arquivo e o import em comum.js.
-const ONDE = 'h1, h2, h3, .botao, .botao-fino, .topo nav a, .topo nav button'
+const ONDE = 'h1, h2, h3, .endereco, .botao, .botao-fino, .topo nav a, .topo nav button'
 const MARCA = { '\u0301': 'agudo', '\u0300': 'crase', '\u0302': 'circunflexo', '\u0303': 'til', '\u0308': 'trema', '\u0327': 'cedilha' }
 const COM_ACENTO = /[À-ÖØ-öø-ÿªº]/
 

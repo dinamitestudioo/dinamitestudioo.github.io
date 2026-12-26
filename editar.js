@@ -1,6 +1,7 @@
 // Telas do painel em que o dono muda filmes, sessões, cardápio e preços
-import { api, avisar, html, reais } from './comum.js?v=213b667627'
-import { cartaz } from './cartazes.js?v=213b667627'
+import { api, avisar, html, reais } from './comum.js?v=0982b5685e'
+import { cartaz } from './cartazes.js?v=0982b5685e'
+import { CORES, pintar, tomDoCartaz } from './tons.js?v=0982b5685e'
 
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const SITUACAO = { breve: 'Em breve', encerrado: 'Já saiu de cartaz', fora: 'Fora do site' }
@@ -49,6 +50,8 @@ export function filme({ filmes: lista }, id) {
       </div>
       <div class="imagens">${envio('cartaz', 'Cartaz', 'Imagem em pé.', f.cartaz)}
         ${envio('banner', 'Imagem do carrossel', 'Imagem larga, deitada. Com ela, o filme passa no carrossel da página inicial enquanto estiver em cartaz.', f.banner)}</div>
+      <fieldset class="cores"><legend>Cor do filme</legend><p class="nota">Pinta o carrossel, a página do filme e o ingresso.</p>
+        ${[['', 'Do cartaz'], ...CORES].map(([v, n]) => html`<label><input type="radio" name="tom" value="${v}" ${v === (f.tom ?? '') && html`checked`}><i data-tom></i>${n}</label>`)}</fieldset>
       <label class="marcar"><input type="checkbox" name="visivel" value="1" ${!f.oculto && html`checked`}> Mostrar no site</label>
       <p class="nota">Sem sessão marcada, o filme aparece em "Em breve".</p>
       ${fim('Salvar filme')}</form>`
@@ -107,11 +110,20 @@ export function item({ cardapio: lista }, id) {
     ${id && tirar({ rota: `/dono/cardapio/${id}/tirar`, volta: '#cardapio', titulo: 'Tirar do cardápio', texto: 'Se o item só acabou por hoje, desmarque "Tem para vender". Compras já feitas não mudam.', certeza: 'Quero tirar este item', botao: 'Tirar item', pronto: 'Item retirado.' })}`
 }
 
+// Cada amostra na cor que o site vai usar. A primeira acompanha o cartaz escolhido
+export function pintarCores(form) {
+  if (!form?.elements.tom) return
+  const [doCartaz, ...outras] = form.querySelectorAll('.cores i')
+  outras.forEach((i, n) => pintar(i, CORES[n][0]))
+  tomDoCartaz(form.elements.cartaz.value).then((t) => pintar(doCartaz, t))
+}
+
 export function semImagem(botao) {
   const caixa = botao.closest('.envio')
   caixa.querySelector('.previa').textContent = ''
   caixa.querySelector('[type=hidden]').value = ''
   botao.hidden = true
+  pintarCores(botao.form)
 }
 
 // Reduz a imagem aqui mesmo, para o site continuar rápido
@@ -134,6 +146,7 @@ export async function enviarImagem(entrada) {
     caixa.querySelector('.previa').innerHTML = html`<img src="${caminho}" alt="">`
     caixa.querySelector('[type=hidden]').value = caminho
     caixa.querySelector('[data-acao=semImagem]').hidden = false
+    pintarCores(entrada.form)
     avisar('Imagem enviada. Salve o filme para usar.')
   } catch (e) { erro.textContent = e.message } finally { salvar.disabled = false; entrada.value = '' }
 }

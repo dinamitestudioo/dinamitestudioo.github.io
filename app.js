@@ -1,9 +1,10 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome } from './comum.js?v=213b667627'
-import { privacidade } from './privacidade.js?v=213b667627'
-import { cartaz, fundo } from './cartazes.js?v=213b667627'
-import { carrossel, ligarCarrossel } from './carrossel.js?v=213b667627'
-import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=213b667627'
-import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=213b667627'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, reais, TIPO, ligarSala, nome, nomeGrande } from './comum.js?v=0982b5685e'
+import { privacidade } from './privacidade.js?v=0982b5685e'
+import { cartaz } from './cartazes.js?v=0982b5685e'
+import { pintarTons } from './tons.js?v=0982b5685e'
+import { carrossel, ligarCarrossel } from './carrossel.js?v=0982b5685e'
+import { desmontarCartao, lerCartao, montarCartao } from './cartao.js?v=0982b5685e'
+import { abrirTrailer, botaoTrailer, fecharTrailer } from './trailer.js?v=0982b5685e'
 
 const tela = document.getElementById('tela')
 const guardado = (onde, chave, padrao) => { try { return JSON.parse(onde.getItem(chave)) ?? padrao } catch { return padrao } }
@@ -50,10 +51,13 @@ document.addEventListener('click', (e) => {
   ir(a.getAttribute('href'))
 })
 
-function mostrar(conteudo, titulo) {
+// O filme da tela dá a cor da página, do cartaz até o ingresso
+function mostrar(conteudo, titulo, filme) {
   const foco = document.activeElement?.dataset?.foco
   desmontarCartao()
   tela.innerHTML = conteudo
+  document.body.dataset.tom = filme ?? ''
+  pintarTons(document.body, base?.filmes)
   if (titulo) document.title = `${titulo} | Cinemec`
   if (foco) tela.querySelector(`[data-foco="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true })
 }
@@ -113,6 +117,16 @@ const diaCurto = (d) => {
   return [nome[0].toUpperCase() + nome.slice(1), `${d.slice(8)}/${d.slice(5, 7)}`]
 }
 
+// Um bloco por sessão do dia, na cor do filme
+const sessoesDoDia = (dias) => html`
+  <div class="dias" role="group" aria-label="Dia">${dias.map((d) => html`<button data-acao="programa" data-valor="${d}" data-foco="dia-${d}" aria-pressed="${d === dia}"><span>${diaCurto(d)[0]}</span><b>${diaCurto(d)[1]}</b></button>`)}</div>
+  <ul class="programa">${base.sessoes.filter((s) => s.data === dia).map((s) => {
+    const f = base.filmes[s.filmeId]
+    const dentro = html`<b class="hora">${s.hora}</b><h3>${nomeGrande(f.titulo)}</h3>
+      <div class="pe"><div><p>${audio(s.audio)}</p>${ficha(f)}<span class="${s.livres ? 'botao' : 'esgotada'}">${s.livres ? 'Escolher lugares' : 'Esgotada'}</span></div>${cartaz(f)}</div>`
+    return html`<li class="campo" data-tom="${f.id}">${s.livres ? html`<a href="/sessao/${s.id}">${dentro}</a>` : html`<div>${dentro}</div>`}</li>`
+  })}</ul>`
+
 function telaInicio() {
   const primeira = {}
   for (const s of base.sessoes) primeira[s.filmeId] ??= s
@@ -120,14 +134,18 @@ function telaInicio() {
   const emCartaz = todos.filter((f) => primeira[f.id])
   const emBreve = todos.filter((f) => !primeira[f.id])
   const destaques = emCartaz.filter((f) => f.banner)
-  const grade = (filmes) => html`<ul class="grade">${filmes.map((f) => html`<li><a href="/filme/${f.id}">${cartaz(f)}<h3>${nome(f.titulo)}</h3></a>${ficha(f)}</li>`)}</ul>`
+  const dias = [...new Set(base.sessoes.map((s) => s.data))]
+  if (!dias.includes(dia)) dia = dias[0]
+  const grade = (filmes) => html`<ul class="grade">${filmes.map((f) => html`<li data-tom="${f.id}"><a href="/filme/${f.id}">${cartaz(f)}<h3>${nome(f.titulo)}</h3></a>${ficha(f)}</li>`)}</ul>`
+  const lista = (filmes) => html`<ul class="lista">${filmes.map((f) => html`<li><a href="/filme/${f.id}"><h3>${nome(f.titulo)}</h3>${ficha(f)}${cartaz(f)}</a></li>`)}</ul>`
   mostrar(html`
     <h1 class="oculto">Filmes no Cinemec</h1>
     ${destaques.length > 0 && carrossel(destaques, ficha)}
     <section id="em-cartaz"><h2 class="titulo">Em cartaz</h2>
-      ${emCartaz.length ? grade(emCartaz) : html`<p class="nota">Não há sessões abertas agora. Veja as novidades no Instagram do Cinemec.</p>`}</section>
-    ${emBreve.length > 0 && html`<section id="em-breve"><h2 class="titulo">Em breve</h2>${grade(emBreve)}</section>`}
-    ${base.cinema.avisos.programacao && html`<p class="nota">${base.cinema.avisos.programacao}</p>`}`, 'Filmes')
+      ${emCartaz.length ? html`<div id="programa">${sessoesDoDia(dias)}</div>` : html`<p class="nota">Não há sessões abertas agora. Veja as novidades no Instagram do Cinemec.</p>`}
+      ${base.cinema.avisos.programacao && html`<p class="nota">${base.cinema.avisos.programacao}</p>`}</section>
+    ${emCartaz.length > 0 && html`<section id="filmes"><h2 class="titulo">Todos os filmes</h2>${grade(emCartaz)}</section>`}
+    ${emBreve.length > 0 && html`<section id="em-breve"><h2 class="titulo">Em breve</h2>${lista(emBreve)}</section>`}`, 'Filmes')
   ligarCarrossel(tela.querySelector('.carrossel'))
 }
 
@@ -137,10 +155,10 @@ function telaFilme(id) {
   const sessoes = base.sessoes.filter((s) => s.filmeId === id)
   const dias = [...new Set(sessoes.map((s) => s.data))]
   if (!dias.includes(dia)) dia = dias[0]
-  mostrar(html`<section class="pagina-filme">${fundo(f)}
+  mostrar(html`<section class="pagina-filme campo">
     <a class="voltar" href="/">Todos os filmes</a>
     <div class="filme"><div class="capa">${cartaz(f)}${botaoTrailer(f)}</div>
-      <div class="nome"><h1>${nome(f.titulo)}</h1>${ficha(f)}</div>
+      <div class="nome"><h1>${nomeGrande(f.titulo)}</h1>${ficha(f)}</div>
       <div class="escolha">${dias.length ? html`
         <h2>Dia</h2>
         <div class="dias" role="group" aria-label="Dia">${dias.map((d) => html`<button data-acao="dia" data-valor="${d}" data-foco="dia-${d}" aria-pressed="${d === dia}"><span>${diaCurto(d)[0]}</span><b>${diaCurto(d)[1]}</b></button>`)}</div>
@@ -150,7 +168,7 @@ function telaFilme(id) {
           : html`<span class="esgotada"><b>${s.hora}</b><span>Esgotada</span></span>`)}</div>
         <p class="nota">Inteira ${reais(base.cinema.precos.inteira)}, meia ${reais(base.cinema.precos.meia)}.${avisoTaxa()}</p>`
       : html`<p class="nota">Ainda sem sessões abertas no Cinemec.</p>`}
-    </div></div></section>`, f.titulo)
+    </div></div></section>`, f.titulo, f.id)
 }
 
 // ---------- conta ----------
@@ -239,7 +257,7 @@ async function telaLugares(id, minha) {
           <span class="letra" aria-hidden="true">${fila}</span></div>`)}
       </div>
     </div></div>
-    <div class="barra"><div id="barra-lugares" aria-live="polite"></div><button class="botao" data-acao="reservar">Continuar</button></div>`, 'Lugares')
+    <div class="barra"><div id="barra-lugares" aria-live="polite"></div><button class="botao" data-acao="reservar">Continuar</button></div>`, 'Lugares', filme.id)
   pintarLugares()
   ligarSala(tela)
   const inicial = tela.querySelector('.lugar.marcado') ?? tela.querySelector('.lugar[data-valor="J7"]') ?? tela.querySelector('button.lugar')
@@ -306,8 +324,8 @@ function telaCompra(etapa) {
     </div>
     <div class="compra">
       <section>${corpo}</section>
-      <aside class="resumo" aria-label="Resumo da compra"><details ${telaLarga.matches || resumoAberto ? 'open' : ''}><summary>Resumo da compra</summary>
-        <h2>${nome(compra.filme)}</h2>
+      <aside class="resumo campo" aria-label="Resumo da compra"><details ${telaLarga.matches || resumoAberto ? 'open' : ''}><summary>Resumo da compra</summary>
+        <h2>${nomeGrande(compra.filme)}</h2>
         <p>${diaLongo(compra.inicio)}, ${hora(compra.inicio)}<br>${audio(compra.audio)}</p>
         <dl>
           ${compra.lugares.map((l) => html`<div><dt>${l}, ${TIPO[compra.tipos[l]].toLowerCase()}</dt><dd>${reais(base.cinema.precos[compra.tipos[l]])}</dd></div>`)}
@@ -318,10 +336,11 @@ function telaCompra(etapa) {
       </details></aside>
     </div>
     <div class="barra"><div><b>${reais(total())}</b><span>${compra.lugares.length} ${compra.lugares.length === 1 ? 'ingresso' : 'ingressos'}${compra.snacks.length ? ' e snacks' : ''}</span></div>
-      ${seguinte ? html`<a class="botao" href="${seguinte}">${rotulo}</a>` : html`<button class="botao" type="submit" form="pagar" id="finalizar">${rotuloPagar()}</button>`}</div>`, ETAPAS[etapa])
+      ${seguinte ? html`<a class="botao" href="${seguinte}">${rotulo}</a>` : html`<button class="botao" type="submit" form="pagar" id="finalizar">${rotuloPagar()}</button>`}</div>`, ETAPAS[etapa], filmeDaSessao(compra.sessao))
   marcarTempo()
   if (etapa === 'pagamento') abrirCartao()
 }
+const filmeDaSessao = (id) => base.sessoes.find((s) => s.id === id)?.filmeId
 const repintarCompra = () => telaCompra(location.pathname.split('/')[2])
 
 const etapaIngressos = () => html`<h1>Tipo de ingresso</h1>
@@ -471,12 +490,12 @@ function telaIngresso(p) {
   mostrar(html`<section class="pronto">
     <h1>Mostre este código na entrada</h1>
     <p>${retirar ? 'O mesmo código vale para os ingressos e para retirar os snacks no balcão.' : 'Um código só para todos os ingressos do pedido.'}</p>
-    <article class="ingresso">
+    <article class="ingresso campo">
       ${p.teste && html`<p class="selo">Teste, não vale para entrar</p>`}
       <img src="/api/pedidos/${p.codigo}/qr.svg" width="240" height="240" alt="QR Code do pedido ${p.codigo}">
       <p class="codigo">${p.codigo}</p>
       <div class="picote"></div>
-      <h2>${p.filme.titulo}</h2>
+      <h2>${nomeGrande(p.filme.titulo)}</h2>
       <p class="quando"><b>${hora(p.sessao.inicio)}</b> ${diaLongo(p.sessao.inicio)}<br>${audio(p.sessao.audio)}</p>
       <ul>${p.ingressos.map((i) => html`<li><b>${i.lugar}</b><span>${TIPO[i.tipo]}</span>${i.entrou && html`<em>Já entrou</em>`}</li>`)}</ul>
       ${retirar && html`<h3>Snacks</h3><ul>${p.snacks.map((s) => html`<li><b>${s.qtd}x</b><span>${s.nome}${s.escolhas.length ? ` (${s.escolhas.join(', ')})` : ''}</span>${s.entregue && html`<em>Entregue</em>`}</li>`)}</ul>`}
@@ -484,7 +503,7 @@ function telaIngresso(p) {
     </article>
     <div class="acoes"><button class="botao" data-acao="imprimir">Salvar ou imprimir</button><a class="botao-fino" href="/meus-ingressos">Meus ingressos</a></div>
     <p class="nota">O ingresso fica salvo na sua conta. Entre nela em qualquer aparelho para abrir de novo.</p>
-  </section>`, 'Seu ingresso')
+  </section>`, 'Seu ingresso', filmeDaSessao(p.sessao.id) ?? p.filme.id)
 }
 
 async function telaMeus(minha) {
@@ -549,6 +568,14 @@ const acoes = {
   recarregar: () => abrir(),
   imprimir: () => print(),
   trailer: (b) => abrirTrailer(base.filmes[b.dataset.valor]),
+  programa(b) {
+    dia = b.dataset.valor
+    const lugar = document.getElementById('programa'), rolagem = lugar.querySelector('.dias').scrollLeft
+    lugar.innerHTML = sessoesDoDia([...new Set(base.sessoes.map((s) => s.data))])
+    lugar.querySelector('.dias').scrollLeft = rolagem
+    pintarTons(lugar, base.filmes)
+    lugar.querySelector('[aria-pressed=true]').focus({ preventScroll: true })
+  },
   dia: (b) => { dia = b.dataset.valor; telaFilme(location.pathname.split('/')[2]) },
   modo: (b) => { modoConta = b.dataset.valor; const f = document.getElementById('acesso'); telaConta(Object.fromEntries(new FormData(f))) },
   google() {

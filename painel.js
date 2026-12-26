@@ -1,6 +1,6 @@
-import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=213b667627'
-import * as acessos from './acessos.js?v=213b667627'
-import * as editar from './editar.js?v=213b667627'
+import { api, audio, avisar, diaLongo, ESPECIAL, hora, html, ligarSala, nome, reais, TIPO } from './comum.js?v=0982b5685e'
+import * as acessos from './acessos.js?v=0982b5685e'
+import * as editar from './editar.js?v=0982b5685e'
 
 const tela = document.getElementById('tela')
 const menu = document.getElementById('menu')
@@ -18,7 +18,7 @@ let mapa = null      // sessão aberta
 let marcados = []    // lugares livres ou bloqueados escolhidos no mapa
 let visita = 0       // descarta respostas de telas que já foram trocadas
 
-const mostrar = (c, titulo) => { tela.innerHTML = c; document.title = `${titulo} | Painel Cinemec` }
+const mostrar = (c, titulo) => { tela.innerHTML = c; document.title = `${titulo} | Painel Cinemec`; editar.pintarCores(tela.querySelector('.cores')?.form) }
 // No celular cada linha vira um bloco: o título em cima e o resto com o nome da coluna (data-coluna)
 const TIPO_COLUNA = { Filme: 'chave', Cliente: 'chave', Produto: 'chave', Detalhe: 'larga', ...Object.fromEntries(['Ingressos', 'Inteiras', 'Meias', 'Valor', 'Valor dos ingressos', 'Snacks', 'Total', 'Quantidade'].map((c) => [c, 'numero'])) }
 const tabela = (nome, colunas, linhas) => html`<div class="rolar" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${colunas.map((c) => html`<th scope="col" class="${TIPO_COLUNA[c]}">${c}</th>`)}</tr></thead><tbody>${linhas.map((l) => html`<tr>${l.map((c, i) => html`<td class="${TIPO_COLUNA[colunas[i]]}" data-coluna="${colunas[i]}">${c}</td>`)}</tr>`)}</tbody></table></div>`

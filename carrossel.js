@@ -1,4 +1,4 @@
-import { html, nome } from './comum.js?v=213b667627'
+import { html, nomeGrande } from './comum.js?v=0982b5685e'
 
 const TROCA = 6000  // tempo de cada filme na tela
 const CANTO = 0.15  // parte de cada lado que troca de filme ao clicar
@@ -8,12 +8,12 @@ let relogio
 
 export const carrossel = (filmes, ficha) => html`<section class="carrossel" aria-roledescription="carrossel" aria-label="Filmes em destaque">
   <div class="quadro">
-    <div class="trilho">${filmes.map((f, i) => html`<article class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${filmes.length}">
+    <div class="trilho">${filmes.map((f, i) => html`<article class="slide campo" data-tom="${f.id}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${filmes.length}">
       <img src="${f.banner}" alt="" data-foco-imagem="${f.foco ?? 50}">
-      <div class="slide-texto"><h2>${nome(f.titulo)}</h2>${ficha(f)}<a class="botao" href="/filme/${f.id}">Escolher dia e horário</a></div></article>`)}</div>
+      <div class="slide-texto"><h2>${nomeGrande(f.titulo)}</h2>${ficha(f)}<a class="botao" href="/filme/${f.id}">Escolher dia e horário</a></div></article>`)}</div>
     ${filmes.length > 1 && html`<button class="canto esquerdo" aria-label="Filme anterior"></button><button class="canto direito" aria-label="Próximo filme"></button>`}
+    ${filmes.length > 1 && html`<div class="indicador"><span aria-hidden="true">${filmes.map(() => html`<i></i>`)}</span><button class="pausa" aria-label="Pausar os destaques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/><path d="M7 4l13 8-13 8Z"/></svg></button></div>`}
   </div>
-  ${filmes.length > 1 && html`<div class="indicador" aria-hidden="true">${filmes.map(() => html`<i></i>`)}</div>`}
 </section>`
 
 export function ligarCarrossel(raiz) {
@@ -27,6 +27,7 @@ export function ligarCarrossel(raiz) {
   if (slides.length < 2) return
   let atual = -1 // filme marcado; muda no clique, antes de a animação chegar
   let indo = false
+  let parado = false // pausado pela pessoa
 
   const marcar = (i) => {
     if (i === atual) return
@@ -43,7 +44,7 @@ export function ligarCarrossel(raiz) {
   }
   const contar = () => {
     clearInterval(relogio)
-    if (menosMovimento.matches) return
+    if (menosMovimento.matches || parado) return
     relogio = setInterval(() => {
       if (!raiz.isConnected) return clearInterval(relogio)
       const lendo = (temMouse.matches && raiz.matches(':hover')) || raiz.querySelector(':focus-visible')
@@ -76,6 +77,12 @@ export function ligarCarrossel(raiz) {
   })
   raiz.querySelector('.esquerdo').addEventListener('click', () => mostrar(atual - 1))
   raiz.querySelector('.direito').addEventListener('click', () => mostrar(atual + 1))
+  const pausa = raiz.querySelector('.pausa')
+  pausa.addEventListener('click', () => {
+    parado = !parado
+    pausa.setAttribute('aria-pressed', parado)
+    contar()
+  })
   trilho.addEventListener('pointermove', (e) => { quadro.dataset.lado = e.pointerType === 'mouse' ? lado(e) : 0 })
   trilho.addEventListener('pointerleave', () => { quadro.dataset.lado = 0 })
   marcar(0)
